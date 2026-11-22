@@ -1,4 +1,7 @@
 {
-  "version": "1.1.7",
-  "releaseNotes": "Adds VT-TLB multi-engine aircraft with aircraft-specific weight-and-balance breakdown, 400 L fuel limit, no ramp/taxi section and no CG graph. Single-engine aircraft retain existing breakdown and 200 L fuel limit."
+  "version": "1.1.8",
+  "changes": [
+    "Fuel Consumption Calculator added. (Note: First confirm the calculation with your instructor)",
+    "Weather card displays the current detected city name."
+  ]
 }

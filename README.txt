@@ -1,27 +1,28 @@
-LOAD & TRIM PWA — VERSION 1.1.7
+LOAD & TRIM PWA — VERSION 1.1.8
 
 WHAT'S NEW
-- Adds dimensional 3D-style weather icons matching the approved reference design.
-- Day/night appearance changes automatically using local sunrise and sunset times.
-- Night clear-sky icon uses a deep-magenta crescent moon.
-- Partly cloudy conditions show sun+cloud by day and moon+cloud by night.
-- Cloud, fog, rain, snow and thunderstorm icons use layered gradients and depth effects.
-- Rain icon intensity changes between light, moderate and heavy using the weather code and precipitation data.
-- Adds a clean sunrise/sunset strip below the weather readings.
-- Keeps the existing 60-second Live status and manual refresh behaviour.
+- Adds a Fuel Consumption calculator for the nine single-engine Cessna 172 aircraft.
+- Fuel consumption is rounded up to the next 5-litre increment using 0.5 L/min.
+- Adds a cyclic Hours (00–23) and Minutes (00–59) time picker.
+- Moves Fuel Consumption below the Centre of Gravity Envelope.
+- Displays the detected city name in the weather card when reverse geocoding is available.
+- Adds a one-time What's New popup after an app update.
 
 UPDATE INSTRUCTIONS
-1. Download and extract this ZIP.
-2. Open your existing GitHub repository.
-3. Replace the six files in the repository root with the six files from this ZIP:
-   index.html, sw.js, version.json, manifest.webmanifest, icon.svg, README.txt
-4. Commit the changes and wait for GitHub Pages to publish.
-5. Reopen the installed app. It should detect version 1.1.7 and offer the update.
+1. Extract this ZIP.
+2. Before uploading, open version.json in a text editor.
+3. Change the version value when appropriate and edit the strings in the changes array to describe this release. Keep valid JSON syntax.
+4. Upload/replace all six files in the root of your existing GitHub repository: index.html, sw.js, version.json, manifest.webmanifest, icon.svg and README.txt.
+5. Commit the changes and wait for GitHub Pages to publish.
+6. Students will see the update prompt, then the What's New popup once after the updated app loads. Closing the popup marks that version's notes as read.
 
 DATA PRESERVATION
-This update does not intentionally clear local browser storage or saved calculations. Do not clear site data when updating.
+This update does not intentionally clear local browser storage or saved calculations. Do not clear site data when updating. Saved calculations remain local to each student's browser/device.
 
-WEATHER NOTE
-Weather values are model-based. QNH is estimated from model sea-level pressure and is not an official METAR/ATIS altimeter setting. Always verify actual QNH, wind and weather through approved aviation sources before flight. This app is a training aid, not an operational flight-planning source.
+FUEL CONSUMPTION CALCULATION
+Fuel consumed = time flown in minutes × 0.5 L/min, rounded upward to the next multiple of 5 L. Fuel Remaining = Fuel Loaded − Fuel Consumed. If remaining fuel is below zero, a red warning is displayed. This calculator is hidden for VT-TLB.
 
-Version 1.1.7: Adds VT-TLB as a multi-engine aircraft. VT-TLB uses the supplied empty weight/arm, crew arms and fuel arm; no taxi deduction, ramp section or CG graph. Fuel limits: 400 L for VT-TLB and 200 L for the nine single-engine aircraft.
+WEATHER AND AVIATION SAFETY NOTE
+Weather values are model-based. Pressure is estimated from model sea-level pressure and is not an official METAR/ATIS altimeter setting. Always verify actual QNH, wind and weather through approved aviation sources before flight. This app is a training aid, not an operational flight-planning source. Verify all aircraft-specific weight-and-balance data against the current approved POH/AFM.
+
+VERSION 1.1.8 — Adds the single-engine Fuel Consumption calculator, continuous time picker, city-name weather label and one-time What's New release announcement. VT-TLB remains excluded from the Fuel Consumption calculator.

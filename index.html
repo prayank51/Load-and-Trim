@@ -44,6 +44,15 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
 .update-copy{font-size:13px;font-weight:750;flex:1;min-width:190px}
 .update-button{background:#7c5410;color:white;border:0;border-radius:9px;padding:10px 13px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 
+/* One-time What's New dialog shown after a version update */
+.whatsnew-overlay{position:fixed;inset:0;z-index:3000;background:rgba(2,8,15,.78);display:none;align-items:center;justify-content:center;padding:18px}
+.whatsnew-overlay.open{display:flex}
+.whatsnew-sheet{width:min(100%,440px);background:linear-gradient(150deg,#192b42,#111f31);border:1px solid #45617c;border-radius:20px;padding:22px;box-shadow:0 20px 70px #000a;max-height:85vh;overflow:auto}
+.whatsnew-version{display:inline-block;color:#75e0c8;background:#123b3a;border:1px solid #286d65;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800;margin-bottom:12px}
+.whatsnew-title{font-size:23px;font-weight:850;margin:0 0 14px}
+.whatsnew-list{margin:0 0 22px;padding-left:20px;color:#d9e5f1;line-height:1.65}
+.whatsnew-close{width:100%;padding:12px;border:0;border-radius:11px;background:var(--accent);color:#09231f;font:800 15px system-ui;cursor:pointer}
+
 /* Calculator bottom sheet */
 .calc-overlay{position:fixed;inset:0;z-index:2000;background:rgba(2,8,15,.68);display:none;align-items:flex-end;justify-content:center;padding:14px}
 .calc-overlay.open{display:flex}
@@ -101,6 +110,33 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
 .weather-enable:disabled{opacity:.55;cursor:wait}
 [hidden]{display:none !important;}
 
+
+/* Fuel consumption card and iOS-style scroll time picker */
+.fuel-consumption-card{grid-column:1/-1;background:linear-gradient(150deg,rgba(24,43,65,.97),rgba(17,32,49,.98));border:1px solid #355b80}
+.fc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fc-output{background:#0d1a29;border:1px solid #293e55;border-radius:12px;padding:12px;min-height:74px;display:flex;flex-direction:column;justify-content:center}
+.fc-output .k{font-size:11px;color:#a8bacb;text-transform:uppercase;letter-spacing:.06em;font-weight:750}
+.fc-output .v{font-size:25px;font-weight:850;font-variant-numeric:tabular-nums;margin-top:3px;color:#a9d9ff;line-height:1.15}
+.fc-output.remaining .v{color:var(--accent2)}
+.fc-output.remaining.negative{border-color:#a94444;background:#321d25}.fc-output.remaining.negative .v{color:#ff7777}
+.time-open{width:100%;text-align:left;background:#0d1a29;border:1px solid #354b63;border-radius:11px;padding:12px;color:#a9d9ff;font:800 24px system-ui;letter-spacing:.04em;font-variant-numeric:tabular-nums;cursor:pointer}
+.time-open:focus{outline:2px solid var(--accent)}
+.fc-error{display:none;color:#ff7777;font-size:12px;font-weight:800;margin-top:9px}.fc-error.show{display:block}
+.time-overlay{position:fixed;inset:0;z-index:2200;background:rgba(2,8,15,.72);display:none;align-items:flex-end;justify-content:center;padding:12px}
+.time-overlay.open{display:flex}
+.time-sheet{width:min(100%,480px);background:#15182d;border:1px solid #343b5d;border-radius:22px 22px 18px 18px;padding:18px 18px 16px;box-shadow:0 18px 60px #0009;animation:calcSlide .18s ease-out}
+.time-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.time-title{font-size:16px;font-weight:800;color:#eaf1ff}
+.time-columns{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;gap:6px}
+.time-wheel{height:228px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;position:relative;padding:76px 0}
+.time-wheel::-webkit-scrollbar{display:none}
+.time-wheel:before{content:"";position:absolute;left:0;right:0;top:76px;height:76px;border-top:1px solid #53658a;border-bottom:1px solid #53658a;background:transparent;pointer-events:none;z-index:1}
+.time-option{height:76px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;color:#53617f;font-size:43px;font-weight:650;font-variant-numeric:tabular-nums;position:relative}
+.time-col-label{font-size:12px;color:#cbd7eb;text-align:center;margin-bottom:5px;font-weight:700}
+.time-separator{font-size:43px;color:#a9d9ff;text-align:center;margin-top:22px}
+.time-wheel .time-option.active{color:#a9d9ff;font-weight:800}
+.time-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:13px}.time-actions .btn{min-width:86px}
+@media(max-width:380px){.fc-grid{gap:8px}.fc-output{padding:10px}.fc-output .v{font-size:22px}.time-sheet{padding:15px}.time-option{font-size:39px}}
+
 </style>
 </head>
 <body>
@@ -119,7 +155,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
 
 <section class="weather-card" aria-label="Local weather and wind observation">
   <div class="weather-top">
-    <div class="weather-location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><span>Current Location</span></div>
+    <div class="weather-location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><span id="weatherCity">Local area</span></div>
     <div id="weatherLiveState" class="weather-live">● Live</div>
     <div id="weatherStaleState" class="weather-stale" hidden><span id="weatherUpdatedText">Last updated —</span><button id="weatherRefresh" class="weather-refresh" type="button" aria-label="Refresh weather"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7.5 7.5 0 0 1 19 6l1 1M4 17l1 1a7.5 7.5 0 0 0 13.5-3"/></svg></button></div>
   </div>
@@ -171,6 +207,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
     </div>
     <div class="status" id="status" aria-live="polite"></div>
   </section>
+
   <section class="card result-card">
     <h2 class="section-title">Calculated results</h2>
     <div class="metrics">
@@ -210,6 +247,17 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
     <div id="graphStatus" class="graph-status" aria-live="polite">Enter flight weights to plot the result.</div>
     <div class="note" style="margin-top:10px">Envelope boundaries are traced from the uploaded POH Figure 6-8 charts and are for training display only. Verify exact limits and applicability against the current approved aircraft documentation before operational use.</div>
   </section>
+  <section class="card fuel-consumption-card" id="fuelConsumptionCard">
+    <h2 class="section-title">Fuel Consumption</h2>
+    <div class="fc-grid">
+      <div class="field"><label for="fcFuelLoaded">Fuel Loaded (L)</label><input id="fcFuelLoaded" type="number" min="0" step="0.1" placeholder="Enter fuel" inputmode="decimal"></div>
+      <div class="field"><label for="fcTimeDisplay">Time Flown</label><button class="time-open" id="fcTimeDisplay" type="button" aria-haspopup="dialog">00:00</button></div>
+      <div class="fc-output"><div class="k">Fuel Consumed</div><div class="v" id="fcConsumed">0 L</div></div>
+      <div class="fc-output remaining" id="fcRemainingBox"><div class="k">Fuel Remaining</div><div class="v" id="fcRemaining">— L</div></div>
+    </div>
+    <div class="fc-error" id="fcError" role="alert">Fuel remaining cannot be below 0 L. Check the fuel loaded or time flown.</div>
+    <div class="hint" style="margin-top:10px">Fuel consumption is calculated at approximately 30 L per hour and rounded up to the next 5-litre increment.</div>
+  </section>
 </main>
 
 <div class="calc-overlay" id="calculatorOverlay" aria-hidden="true">
@@ -236,7 +284,33 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
   </section>
 </div>
 
+<div class="whatsnew-overlay" id="whatsNewOverlay" aria-hidden="true">
+  <section class="whatsnew-sheet" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+    <div class="whatsnew-version" id="whatsNewVersion">Version 1.1.8</div>
+    <h2 class="whatsnew-title" id="whatsNewTitle">What’s New</h2>
+    <ul class="whatsnew-list" id="whatsNewList">
+      <li>Fuel Consumption calculator added for single-engine aircraft.</li>
+      <li>Weather card displays the detected city name.</li>
+      <li>Time picker now has continuous scrolling.</li>
+    </ul>
+    <button class="whatsnew-close" id="whatsNewClose" type="button">Close</button>
+  </section>
+</div>
+
 <div class="footer">Works offline once this file is saved on your device. Saved records stay in this browser on this device unless you export and import them elsewhere.</div>
+
+<div class="time-overlay" id="timeOverlay" aria-hidden="true">
+  <div class="time-sheet" role="dialog" aria-modal="true" aria-labelledby="timePickerTitle">
+    <div class="time-head"><div class="time-title" id="timePickerTitle">Select Time Flown</div><button class="calc-close" id="timeClose" type="button" aria-label="Close">×</button></div>
+    <div class="time-columns">
+      <div><div class="time-col-label">Hours</div><div class="time-wheel" id="hoursWheel" tabindex="0" aria-label="Hours"></div></div>
+      <div class="time-separator">:</div>
+      <div><div class="time-col-label">Minutes</div><div class="time-wheel" id="minutesWheel" tabindex="0" aria-label="Minutes"></div></div>
+    </div>
+    <div class="time-actions"><button class="btn" id="timeCancel" type="button">Cancel</button><button class="btn primary" id="timeOk" type="button">OK</button></div>
+  </div>
+</div>
+
 <script>
 const AIRCRAFT = {
 "TNT":{registration:"VT-TNT (S)",empty:760.81,arm:40.02,taxi:3.8},
@@ -357,9 +431,61 @@ function calculate(){
 }
 ["aircraft","fuel","pilot","copilot"].forEach(id=>$(id).addEventListener("input",calculate));
 $("aircraft").addEventListener("change",calculate);
+
+// Fuel consumption helper: 0.5 L/min, rounded upward to the next 5 L.
+let fcManualFuel=false, fcHours=0, fcMinutes=0;
+function fcFormatTime(){return `${String(fcHours).padStart(2,'0')}:${String(fcMinutes).padStart(2,'0')}`;}
+function fcCalculate(){
+ const loadedRaw=$('fcFuelLoaded').value, loaded=loadedRaw===''?NaN:Number(loadedRaw), totalMinutes=fcHours*60+fcMinutes;
+ const consumed=totalMinutes===0?0:Math.ceil(totalMinutes/10)*5;
+ $('fcConsumed').textContent=`${consumed} L`;
+ const remaining=Number.isFinite(loaded)?loaded-consumed:NaN;
+ $('fcRemaining').textContent=Number.isFinite(remaining)?`${Number.isInteger(remaining)?remaining:remaining.toFixed(1)} L`:'— L';
+ const negative=Number.isFinite(remaining)&&remaining<0;
+ $('fcRemainingBox').classList.toggle('negative',negative);$('fcError').classList.toggle('show',negative);
+}
+function fcSyncFromFlight(force=false){
+ if(force||!fcManualFuel){$('fcFuelLoaded').value=$('fuel').value;fcCalculate();}
+}
+$('fcFuelLoaded').addEventListener('input',()=>{fcManualFuel=true;fcCalculate();});
+$('fuel').addEventListener('input',()=>fcSyncFromFlight());
+$('aircraft').addEventListener('change',()=>{fcManualFuel=false;fcSyncFromFlight(true);$('fuelConsumptionCard').hidden=!!AIRCRAFT[aircraft.value].multi;});
+$('fuelConsumptionCard').hidden=!!AIRCRAFT[aircraft.value].multi;
+fcSyncFromFlight(true);
+
+// Cyclic scroll-wheel picker: swipe down from 00 to 59/23, swipe up to 01.
+const timeOverlay=$('timeOverlay'),hoursWheel=$('hoursWheel'),minutesWheel=$('minutesWheel');
+const WHEEL_ITEM=76, WHEEL_CYCLES=15;
+function buildTimeWheel(el,max){
+ const count=max+1,items=count*WHEEL_CYCLES,base=count*Math.floor(WHEEL_CYCLES/2);
+ el.dataset.count=String(count);el.dataset.base=String(base);
+ el.innerHTML=Array.from({length:items},(_,i)=>{const value=((i-base)%count+count)%count;return `<div class="time-option" data-value="${value}">${String(value).padStart(2,'0')}</div>`;}).join('');
+ el.scrollTop=base*WHEEL_ITEM;
+}
+buildTimeWheel(hoursWheel,23);buildTimeWheel(minutesWheel,59);
+function selectedWheelValue(el){const index=Math.max(0,Math.min(el.children.length-1,Math.round(el.scrollTop/WHEEL_ITEM)));return Number(el.children[index]?.dataset.value||0);}
+function scrollTimeWheel(el,value){const count=Number(el.dataset.count),base=Number(el.dataset.base),offset=(value%count);el.scrollTop=(base+offset)*WHEEL_ITEM;updateTimeWheelActive(el);}
+let wheelRecenterPending=false;
+function updateTimeWheelActive(el){
+ const index=Math.max(0,Math.min(el.children.length-1,Math.round(el.scrollTop/WHEEL_ITEM)));
+ el.querySelectorAll('.time-option.active').forEach(n=>n.classList.remove('active'));
+ el.children[index]?.classList.add('active');
+ const count=Number(el.dataset.count),base=Number(el.dataset.base);
+ if(!wheelRecenterPending&&(index<base-count*2||index>base+count*2)){
+  wheelRecenterPending=true;requestAnimationFrame(()=>{const v=selectedWheelValue(el);scrollTimeWheel(el,v);wheelRecenterPending=false;});
+ }
+}
+function openTimePicker(){timeOverlay.classList.add('open');timeOverlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';requestAnimationFrame(()=>{scrollTimeWheel(hoursWheel,fcHours);scrollTimeWheel(minutesWheel,fcMinutes);});}
+function closeTimePicker(){timeOverlay.classList.remove('open');timeOverlay.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+[hoursWheel,minutesWheel].forEach(el=>el.addEventListener('scroll',()=>updateTimeWheelActive(el),{passive:true}));
+$('fcTimeDisplay').addEventListener('click',openTimePicker);
+$('timeClose').addEventListener('click',closeTimePicker);$('timeCancel').addEventListener('click',closeTimePicker);
+$('timeOk').addEventListener('click',()=>{fcHours=selectedWheelValue(hoursWheel);fcMinutes=selectedWheelValue(minutesWheel);$('fcTimeDisplay').textContent=fcFormatTime();fcCalculate();closeTimePicker();});
+timeOverlay.addEventListener('click',e=>{if(e.target===timeOverlay)closeTimePicker();});
+$('fcTimeDisplay').textContent=fcFormatTime();fcCalculate();
 function getRecords(){try{return JSON.parse(localStorage.getItem("loadTrimRecords")||"[]")}catch{return []}}
 $("saveBtn").addEventListener("click",()=>{const r=calculate();if(!r){$("status").textContent="Correct the fuel load before saving.";return;}const records=getRecords();records.unshift(r);localStorage.setItem("loadTrimRecords",JSON.stringify(records));$("status").textContent="Calculation saved on this device.";});
-$("resetBtn").addEventListener("click",()=>{$("fuel").value="";$("pilot").value="";$("copilot").value="";$("status").textContent="Inputs reset.";calculate()});
+$("resetBtn").addEventListener("click",()=>{$("fuel").value="";$("pilot").value="";$("copilot").value="";fcManualFuel=false;fcHours=0;fcMinutes=0;$("fcTimeDisplay").textContent=fcFormatTime();fcSyncFromFlight(true);$("status").textContent="Inputs reset.";calculate()});
 $("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(getRecords(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="load-trim-records.json";a.click();URL.revokeObjectURL(a.href);$("recordsStatus").textContent="Export file prepared."});
 $("importBtn").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data))throw Error("Invalid format");localStorage.setItem("loadTrimRecords",JSON.stringify([...data,...getRecords()]));$("recordsStatus").textContent=`Imported ${data.length} record(s).`; }catch(err){$("recordsStatus").textContent="Import failed: choose a valid exported JSON file."}e.target.value=""});
@@ -459,6 +585,7 @@ function weatherTime(value){if(!value)return '—:—';const d=new Date(value);r
 function weatherAgeLabel(timestamp){const mins=Math.max(0,Math.floor((Date.now()-timestamp)/60000));if(mins<1)return 'Last updated just now';if(mins<60)return `Last updated ${mins} min${mins===1?'':'s'} ago`;const h=Math.floor(mins/60),m=mins%60;return `Last updated ${h}h${m?` ${m}m`:''} ago`;}
 function renderWeather(data,forceStale=false){
  $('weatherEnable').hidden=true;
+ if(data.city)$('weatherCity').textContent=data.city;
  const age=Date.now()-data.fetchedAt, stale=forceStale||age>=60*1000;
  $('weatherLiveState').hidden=stale;$('weatherStaleState').hidden=!stale;
  if(stale)$('weatherUpdatedText').textContent=weatherAgeLabel(data.fetchedAt);
@@ -482,6 +609,13 @@ async function tryAutoWeatherOnOpen(){
  }catch(e){}
  $('weatherEnable').hidden=false;
 } 
+async function reverseWeatherCity(lat,lon){
+ try{
+  const response=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=en`,{cache:'no-store'});
+  if(!response.ok)return null;const place=await response.json();
+  return place.locality||place.city||place.localityInfo?.administrative?.[0]?.name||place.principalSubdivision||null;
+ }catch(e){return null;}
+}
 async function refreshWeather(){
  if(weatherBusy)return;weatherBusy=true;const btn=$('weatherRefresh');btn.disabled=true;$('weatherMessage').textContent='Getting local weather…';
  try{
@@ -493,6 +627,7 @@ async function refreshWeather(){
   const json=await response.json(),c=json.current||{};
   const data={temp:Number(c.temperature_2m),code:Number(c.weather_code),pressure:Number(c.pressure_msl),windSpeed:Number(c.wind_speed_10m),windDir:Number(c.wind_direction_10m),cloudCover:Number(c.cloud_cover),precipitation:Number(c.precipitation),rain:Number(c.rain),showers:Number(c.showers),snowfall:Number(c.snowfall),isDay:Number(c.is_day),sunrise:json.daily?.sunrise?.[0]||null,sunset:json.daily?.sunset?.[0]||null,observedAt:c.time?new Date(c.time).getTime():Date.now(),fetchedAt:Date.now()};
   if(!Number.isFinite(data.temp)||!Number.isFinite(data.pressure))throw Error('Weather data is incomplete.');
+  data.city=await reverseWeatherCity(lat,lon)||'Local area';
   localStorage.setItem(WEATHER_CACHE_KEY,JSON.stringify(data));renderWeather(data);
  }catch(err){
   $('weatherEnable').hidden=false;
@@ -515,6 +650,21 @@ setInterval(updateWeatherAge,1000);
 
 const VERSION_URL = "./version.json";
 let currentAppVersion = null;
+function showWhatsNew(version,changes){
+ $('whatsNewVersion').textContent=`Version ${version}`;
+ const items=Array.isArray(changes)?changes:[];
+ $('whatsNewList').innerHTML=items.map(item=>`<li>${String(item).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</li>`).join('');
+ $('whatsNewOverlay').classList.add('open');$('whatsNewOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+}
+function closeWhatsNew(){
+ $('whatsNewOverlay').classList.remove('open');$('whatsNewOverlay').setAttribute('aria-hidden','true');document.body.style.overflow='';
+ if(currentAppVersion){
+  localStorage.setItem('loadTrimChangelogSeenVersion',currentAppVersion);
+  localStorage.setItem('loadTrimInstalledVersion',currentAppVersion);
+ }
+ localStorage.removeItem('loadTrimPendingVersion');
+}
+$('whatsNewClose').addEventListener('click',closeWhatsNew);
 async function checkForAppUpdate() {
   if (!location.protocol.startsWith("http")) return;
   try {
@@ -524,14 +674,25 @@ async function checkForAppUpdate() {
     const latest = String(data.version || "");
     if (!latest) return;
     const installed = localStorage.getItem("loadTrimInstalledVersion");
+    const seen = localStorage.getItem("loadTrimChangelogSeenVersion");
+    const pending = localStorage.getItem("loadTrimPendingVersion");
     currentAppVersion = latest;
-    if (installed && installed !== latest) $("updateBanner").style.display = "block";
-    else if (!installed) localStorage.setItem("loadTrimInstalledVersion", latest);
+    // Show once after a successful update. This also supports the older updater,
+    // which stored the new version before reloading and therefore has no pending flag.
+    if (installed && (pending === latest || installed === latest) && seen !== latest) {
+      showWhatsNew(latest, data.changes || []);
+    } else if (installed && installed !== latest) {
+      $("updateBanner").style.display = "block";
+    } else if (!installed) {
+      // First installation: record version without showing an update announcement.
+      localStorage.setItem("loadTrimInstalledVersion", latest);
+    }
   } catch (e) {}
 }
 $("updateNowBtn").addEventListener("click", async () => {
   const btn = $("updateNowBtn"); btn.disabled = true; btn.textContent = "Updating…";
   try {
+    if (currentAppVersion) localStorage.setItem("loadTrimPendingVersion", currentAppVersion);
     if ("serviceWorker" in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map(reg => reg.unregister()));
@@ -540,7 +701,6 @@ $("updateNowBtn").addEventListener("click", async () => {
       const keys = await caches.keys();
       await Promise.all(keys.filter(k => k.startsWith("load-trim-offline-")).map(k => caches.delete(k)));
     }
-    if (currentAppVersion) localStorage.setItem("loadTrimInstalledVersion", currentAppVersion);
     const url = new URL(window.location.href);
     url.searchParams.set("appVersion", currentAppVersion || Date.now());
     window.location.replace(url.toString());
