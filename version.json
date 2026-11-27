@@ -1,7 +1,20 @@
 {
-  "version": "1.1.8",
+  "version": "1.1.9",
   "changes": [
-    "Fuel Consumption Calculator added. (Note: First confirm the calculation with your instructor)",
-    "Weather card displays the current detected city name."
+    {
+      "title": "Feedback & Support section added.",
+      "description": "Students can now submit suggestions, complaints and bug reports directly through the app."
+    }
+  ],
+  "previousVersion": "1.1.8",
+  "previousChanges": [
+    {
+      "title": "Fuel Consumption Calculator added.",
+      "description": "(Note: First confirm the calculation with your instructor)"
+    },
+    {
+      "title": "Weather card displays the current detected city name.",
+      "description": ""
+    }
   ]
 }

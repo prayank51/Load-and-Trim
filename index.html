@@ -50,7 +50,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
 .whatsnew-sheet{width:min(100%,440px);background:linear-gradient(150deg,#192b42,#111f31);border:1px solid #45617c;border-radius:20px;padding:22px;box-shadow:0 20px 70px #000a;max-height:85vh;overflow:auto}
 .whatsnew-version{display:inline-block;color:#75e0c8;background:#123b3a;border:1px solid #286d65;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800;margin-bottom:12px}
 .whatsnew-title{font-size:23px;font-weight:850;margin:0 0 14px}
-.whatsnew-list{margin:0 0 22px;padding-left:20px;color:#d9e5f1;line-height:1.65}
+.whatsnew-list{margin:0 0 16px;padding-left:20px;color:#d9e5f1;line-height:1.55}.whatsnew-item-title{display:block;color:#f3f8ff;font-weight:850}.whatsnew-item-description{display:block;color:#c5d4e3;font-size:13px;margin-top:3px}.whatsnew-divider{height:1px;background:#40566d;margin:17px 0}.whatsnew-previous-version{font-size:13px;font-weight:850;color:#9fb6cb;margin:0 0 10px}.feedback-footer{max-width:850px;margin:0 auto 18px;padding:15px 18px 17px;text-align:center;border:1px solid #29435c;border-radius:14px;background:linear-gradient(145deg,rgba(24,43,65,.8),rgba(12,29,47,.9));color:#aebfd0;font-size:12px;line-height:1.55}.feedback-footer a{display:inline-block;margin-top:7px;color:#75e0c8;font-size:13px;font-weight:850;text-decoration:none}.feedback-footer a:focus,.feedback-footer a:hover{text-decoration:underline}
 .whatsnew-close{width:100%;padding:12px;border:0;border-radius:11px;background:var(--accent);color:#09231f;font:800 15px system-ui;cursor:pointer}
 
 /* Calculator bottom sheet */
@@ -286,18 +286,20 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
 
 <div class="whatsnew-overlay" id="whatsNewOverlay" aria-hidden="true">
   <section class="whatsnew-sheet" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
-    <div class="whatsnew-version" id="whatsNewVersion">Version 1.1.8</div>
+    <div class="whatsnew-version" id="whatsNewVersion">Version 1.1.9</div>
     <h2 class="whatsnew-title" id="whatsNewTitle">What’s New</h2>
-    <ul class="whatsnew-list" id="whatsNewList">
-      <li>Fuel Consumption calculator added for single-engine aircraft.</li>
-      <li>Weather card displays the detected city name.</li>
-      <li>Time picker now has continuous scrolling.</li>
-    </ul>
+    <ul class="whatsnew-list" id="whatsNewList"></ul>
+    <div class="whatsnew-divider"></div>
+    <div class="whatsnew-previous-version" id="whatsNewPreviousVersion">Version 1.1.8</div>
+    <ul class="whatsnew-list" id="whatsNewPreviousList"></ul>
     <button class="whatsnew-close" id="whatsNewClose" type="button">Close</button>
   </section>
 </div>
 
-<div class="footer">Works offline once this file is saved on your device. Saved records stay in this browser on this device unless you export and import them elsewhere.</div>
+<div class="feedback-footer">
+  Have suggestions, feedback or encountered an issue? We’d love to hear from you.<br>
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSd91IQ5RaVqidlUK_JyI3nb1BdxonXXi3t2sBGOKtOsW5OLMA/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">Share Your Feedback</a>
+</div>
 
 <div class="time-overlay" id="timeOverlay" aria-hidden="true">
   <div class="time-sheet" role="dialog" aria-modal="true" aria-labelledby="timePickerTitle">
@@ -650,10 +652,21 @@ setInterval(updateWeatherAge,1000);
 
 const VERSION_URL = "./version.json";
 let currentAppVersion = null;
-function showWhatsNew(version,changes){
+function escapeWhatsNewText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderWhatsNewItems(targetId,items){
+ const target=$(targetId);const list=Array.isArray(items)?items:[];
+ target.innerHTML=list.map(item=>{
+  const obj=(item&&typeof item==='object')?item:{title:String(item??''),description:''};
+  const title=escapeWhatsNewText(obj.title||'');const description=escapeWhatsNewText(obj.description||'');
+  return `<li><span class="whatsnew-item-title">${title}</span>${description?`<span class="whatsnew-item-description">${description}</span>`:''}</li>`;
+ }).join('');
+}
+function showWhatsNew(data){
+ const version=String(data.version||'');
  $('whatsNewVersion').textContent=`Version ${version}`;
- const items=Array.isArray(changes)?changes:[];
- $('whatsNewList').innerHTML=items.map(item=>`<li>${String(item).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</li>`).join('');
+ $('whatsNewPreviousVersion').textContent=`Version ${String(data.previousVersion||'1.1.8')}`;
+ renderWhatsNewItems('whatsNewList',data.changes||[]);
+ renderWhatsNewItems('whatsNewPreviousList',data.previousChanges||[]);
  $('whatsNewOverlay').classList.add('open');$('whatsNewOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
 }
 function closeWhatsNew(){
@@ -680,7 +693,7 @@ async function checkForAppUpdate() {
     // Show once after a successful update. This also supports the older updater,
     // which stored the new version before reloading and therefore has no pending flag.
     if (installed && (pending === latest || installed === latest) && seen !== latest) {
-      showWhatsNew(latest, data.changes || []);
+      showWhatsNew(data);
     } else if (installed && installed !== latest) {
       $("updateBanner").style.display = "block";
     } else if (!installed) {
