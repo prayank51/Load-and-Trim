@@ -1,20 +1,16 @@
 {
-  "version": "1.1.9",
+  "version": "1.1.10",
   "changes": [
+    {
+      "title": "A new clean UI with Take-Off Weight in lbs added to the Weight & Moment Breakdown.",
+      "description": ""
+    }
+  ],
+  "previousVersion": "1.1.9",
+  "previousChanges": [
     {
       "title": "Feedback & Support section added.",
       "description": "Students can now submit suggestions, complaints and bug reports directly through the app."
-    }
-  ],
-  "previousVersion": "1.1.8",
-  "previousChanges": [
-    {
-      "title": "Fuel Consumption Calculator added.",
-      "description": "(Note: First confirm the calculation with your instructor)"
-    },
-    {
-      "title": "Weather card displays the current detected city name.",
-      "description": ""
     }
   ]
 }

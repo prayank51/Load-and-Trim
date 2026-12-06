@@ -36,7 +36,15 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
 @media(max-width:380px){.flight-actions{gap:7px;margin-top:48px}.flight-action{height:46px;min-height:46px;padding:2px;border-radius:9px;font-size:9px;gap:1px}.flight-action svg{width:14px;height:14px}}
 .graph-wrap{width:100%;overflow:hidden}.cg-graph{display:block;width:100%;height:auto;min-height:260px}.graph-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);margin-top:8px}.legend-item{display:flex;align-items:center;gap:6px}.legend-swatch{width:18px;height:3px;background:#65d6bd;border-radius:2px}.legend-swatch.utility{height:10px;background:#65d6bd55;border:1px solid #65d6bd}.legend-swatch.marker{width:7px;height:7px;border-radius:50%;background:#65d6bd;border:1px solid #fff}.legend-swatch.marker-yellow{background:#ffd84d}.legend-swatch.marker-orange{background:#ff9f43}.legend-swatch.marker-red{background:#ff7777}.graph-status{font-size:13px;font-weight:750;margin-top:10px;min-height:20px}.note{border-left:3px solid var(--warn);padding:10px 12px;background:#2d281f;border-radius:0 10px 10px 0;color:#e8d8b8;font-size:12px}
 .status{font-size:12px;color:var(--accent);min-height:18px;margin-top:9px}.footer{font-size:11px;color:#8fa2b7;text-align:center;padding:4px 14px 20px;max-width:850px;margin:auto}
-@media(min-width:720px){main{grid-template-columns:1fr 1fr;align-items:start}.input-card{grid-column:1}.result-card{grid-column:2;grid-row:1 / span 2}.detail-card{grid-column:1}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.app-version-footer {
+  text-align: center;
+  color: rgba(158,176,196,0.55);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 0 14px 18px;
+  margin: 0 auto;
+}
+@media(min-width:720px){main{grid-template-columns:1fr 1fr;align-items:start}.input-card{grid-column:1}.detail-card{grid-column:1/-1}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.card{padding:14px}.metrics{gap:7px}.metric{padding:10px}}
 
 .update-banner{display:none;position:sticky;top:0;z-index:1000;background:#fff0c7;color:#35270b;border-bottom:2px solid #e0ad3b;padding:12px 14px;box-shadow:0 5px 18px #0003}
@@ -208,24 +216,14 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
     <div class="status" id="status" aria-live="polite"></div>
   </section>
 
-  <section class="card result-card">
-    <h2 class="section-title">Calculated results</h2>
-    <div class="metrics">
-      <div class="metric primary"><div class="k">Take-off weight</div><div class="v" id="tow">—</div><div class="u">kg</div></div>
-      <div class="metric"><div class="k">Centre of gravity</div><div class="v" id="cg">—</div><div class="u">inches</div></div>
-      <div class="metric"><div class="k">Take-off weight</div><div class="v" id="towLbs">—</div><div class="u">lb</div></div>
-      <div class="metric" id="rampMetric"><div class="k">Ramp weight</div><div class="v" id="ramp">—</div><div class="u">kg before taxi fuel deduction</div></div>
-    </div>
-    <div style="height:16px"></div>
-    <div class="note">Training / planning aid only. Always verify calculations, aircraft data, weight limits and CG envelope against the current approved aircraft documentation and your operator's procedures before flight.</div>
-  </section>
   <section class="card detail-card">
     <h2 class="section-title">Weight & moment breakdown</h2>
     <table class="breakdown">
-      <thead><tr><th>Item</th><th>Weight (kg)</th><th>Arm (in)</th><th>Moment</th></tr></thead>
+      <thead><tr><th>Item</th><th>Weight</th><th>Arm (in)</th><th>Moment</th></tr></thead>
       <tbody id="breakdown"></tbody>
     </table>
     <div class="hint" id="calculationHint" style="margin-top:12px">Fuel density: 0.72 kg/L · Fuel arm: 48 in · Pilot stations: 37 in. Taxi-fuel values are taken from your workbook.</div>
+    <div class="note" style="margin-top:12px">Training / planning aid only. Always verify calculations, aircraft data, weight limits and CG envelope against the current approved aircraft documentation and your operator's procedures before flight.</div>
     <div class="actions">
       <button class="btn" id="exportBtn">Export saved records</button>
       <button class="btn" id="importBtn">Import records</button>
@@ -286,11 +284,11 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
 
 <div class="whatsnew-overlay" id="whatsNewOverlay" aria-hidden="true">
   <section class="whatsnew-sheet" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
-    <div class="whatsnew-version" id="whatsNewVersion">Version 1.1.9</div>
+    <div class="whatsnew-version" id="whatsNewVersion">Version 1.1.10</div>
     <h2 class="whatsnew-title" id="whatsNewTitle">What’s New</h2>
     <ul class="whatsnew-list" id="whatsNewList"></ul>
     <div class="whatsnew-divider"></div>
-    <div class="whatsnew-previous-version" id="whatsNewPreviousVersion">Version 1.1.8</div>
+    <div class="whatsnew-previous-version" id="whatsNewPreviousVersion">Version 1.1.9</div>
     <ul class="whatsnew-list" id="whatsNewPreviousList"></ul>
     <button class="whatsnew-close" id="whatsNewClose" type="button">Close</button>
   </section>
@@ -299,6 +297,9 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
 <div class="feedback-footer">
   Have suggestions, feedback or encountered an issue? We’d love to hear from you.<br>
   <a href="https://docs.google.com/forms/d/e/1FAIpQLSd91IQ5RaVqidlUK_JyI3nb1BdxonXXi3t2sBGOKtOsW5OLMA/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">Share Your Feedback</a>
+</div>
+<div class="app-version-footer" id="appVersionFooter">
+  Version 1.1.10
 </div>
 
 <div class="time-overlay" id="timeOverlay" aria-hidden="true">
@@ -384,12 +385,10 @@ function calculate(){
  const a=AIRCRAFT[aircraft.value], validFuel=validateFuel(a), fuelL=num("fuel"), pilot=num("pilot"), copilot=num("copilot");
  const isMulti=!!a.multi;
  $("envelopeSection").hidden=isMulti;
- $("rampMetric").hidden=isMulti;
  $("calculationHint").textContent=isMulti
   ? "Fuel density: 0.72 kg/L · Empty-weight arm: 14.95 in · Pilot and co-pilot arms: −37.4 in · Fuel arm: 30.32 in · No taxi-fuel deduction."
   : "Fuel density: 0.72 kg/L · Fuel arm: 48 in · Pilot stations: 37 in. Taxi-fuel values are taken from your workbook.";
  if(!validFuel){
-  $("tow").textContent="—";$("cg").textContent="—";$("towLbs").textContent="—";$("ramp").textContent="—";
   $("breakdown").innerHTML="";
   if(!isMulti){$("graphStatus").textContent="Correct the fuel load to plot the result.";$("graphMarker").innerHTML="";}
   return null;
@@ -407,7 +406,7 @@ function calculate(){
    ["Pilot",pilot,a.pilotArm,pilotMoment],
    ["Co-pilot",copilot,a.copilotArm,copilotMoment],
    ["Usable Fuel",fuelKg,a.fuelArm,fuelMoment],
-   ["Take-off Total",tow,"—",moment]
+   ["Take-Off Weight Total (in Kgs)",tow,cg,moment]
   ];
  }else{
   const taxi=a.taxi;
@@ -423,12 +422,17 @@ function calculate(){
    ["Co-pilot",copilot,37,copilot*37],
    ["Ramp total",ramp,"—",rampMoment],
    ["Taxi fuel deduction",-taxi,48,-taxi*48],
-   ["Take-off total",tow,"—",moment]
+   ["Take-Off Weight Total (in Kgs)",tow,cg,moment]
   ];
  }
- $("tow").textContent=fmt(tow);$("cg").textContent=fmt(cg,2);$("towLbs").textContent=fmt(tow*2.2,1);$("ramp").textContent=fmt(ramp);
- $("breakdown").innerHTML=rows.map((r,i)=>`<tr class="${(isMulti?i===4:(i===4||i===6))?'tot':''}"><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${typeof r[2]==="number"?fmt(r[2]):r[2]}</td><td>${fmt(r[3])}</td></tr>`).join("")+
-  `<tr class="tot"><td>CG</td><td colspan="2">Moment ÷ T/O weight</td><td>${fmt(cg)}</td></tr>`;
+ const totalIndex=rows.findIndex(r=>r[0]==="Take-Off Weight Total (in Kgs)");
+ const ordinaryRows=rows.filter((r,i)=>i!==totalIndex);
+ const totalRow=rows[totalIndex];
+ const ordinaryHtml=ordinaryRows.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${typeof r[2]==="number"?fmt(r[2]):r[2]}</td><td>${fmt(r[3])}</td></tr>`).join("");
+ const totalsHtml=`<tr class="tot"><td>Take-Off Weight Total (in Kgs)</td><td>${fmt(totalRow[1])}</td><td>${fmt(cg,2)}</td><td>${fmt(moment)}</td></tr>`+
+  `<tr class="tot"><td>Take-Off Weight (in lbs)</td><td>${fmt(tow*2.2,1)}</td><td></td><td></td></tr>`+
+  `<tr class="tot"><td>CG</td><td></td><td></td><td>${fmt(cg,2)}</td></tr>`;
+ $("breakdown").innerHTML=ordinaryHtml+totalsHtml;
  return {aircraft:aircraft.value,registration:a.registration,fuelLitres:fuelL,pilotKg:pilot,copilotKg:copilot,calculatedAt:new Date().toISOString(),rampWeightKg:isMulti?undefined:ramp,takeoffWeightKg:tow,takeoffWeightLb:tow*2.2,cgInches:cg};
 }
 ["aircraft","fuel","pilot","copilot"].forEach(id=>$(id).addEventListener("input",calculate));
@@ -690,6 +694,10 @@ async function checkForAppUpdate() {
     const seen = localStorage.getItem("loadTrimChangelogSeenVersion");
     const pending = localStorage.getItem("loadTrimPendingVersion");
     currentAppVersion = latest;
+    const versionFooter = document.getElementById("appVersionFooter");
+if (versionFooter) {
+  versionFooter.textContent = `Version ${latest}`;
+}
     // Show once after a successful update. This also supports the older updater,
     // which stored the new version before reloading and therefore has no pending flag.
     if (installed && (pending === latest || installed === latest) && seen !== latest) {
