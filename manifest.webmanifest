@@ -1,5 +1,5 @@
 {
-  "name": "Load & Trim \u2014 Offline",
+  "name": "Load & Trim — Offline",
   "short_name": "Load & Trim",
   "description": "Offline aircraft weight and balance calculator",
   "start_url": "./index.html",
