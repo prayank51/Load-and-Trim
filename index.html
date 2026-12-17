@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#10243a">
+<meta name="theme-color" content="#0b1420">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Load & Trim — Offline</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1420;--panel:#132235;--panel2:#182b41;--line:#2b4057;--text:#eef5fc;--muted:#9eb0c4;--accent:#65d6bd;--accent2:#a8f0df;--warn:#ffc66d;--danger:#ff8d8d}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1420,#101f31 65%,#0c1826);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
-header{padding:22px 18px 16px;max-width:980px;margin:auto} .eyebrow{color:var(--accent);font-size:11px;letter-spacing:.18em;font-weight:800;text-transform:uppercase}
+header{padding:22px 18px 16px;max-width:980px;margin:auto} .header-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:.18em;font-weight:800;text-transform:uppercase}
 h1{font-size:clamp(25px,5vw,36px);line-height:1.08;margin:7px 0 8px;letter-spacing:-.04em}.sub{color:var(--muted);margin:0;max-width:650px}
 main{max-width:980px;margin:auto;padding:0 14px 34px;display:grid;gap:14px}
 .card{background:linear-gradient(150deg,rgba(24,43,65,.97),rgba(17,32,49,.98));border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 10px 30px #0002}
-.section-title{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:0 0 14px}
+.section-title{font-size:12px;color:var(--accent);font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:0 0 14px}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}.field-error{display:none;color:#ff7777;font-size:12px;font-weight:750;line-height:1.3}.field-error.show{display:block}.input-invalid{border-color:#ff7777!important;outline-color:#ff7777!important}.field.full{grid-column:1/-1}label{font-size:12px;color:#b8c8d8;font-weight:650}
 input,select{width:100%;min-width:0;background:#0d1a29;border:1px solid #354b63;border-radius:11px;padding:13px 12px;color:var(--text);font:inherit;outline:none}
@@ -36,14 +36,6 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
 @media(max-width:380px){.flight-actions{gap:7px;margin-top:48px}.flight-action{height:46px;min-height:46px;padding:2px;border-radius:9px;font-size:9px;gap:1px}.flight-action svg{width:14px;height:14px}}
 .graph-wrap{width:100%;overflow:hidden}.cg-graph{display:block;width:100%;height:auto;min-height:260px}.graph-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);margin-top:8px}.legend-item{display:flex;align-items:center;gap:6px}.legend-swatch{width:18px;height:3px;background:#65d6bd;border-radius:2px}.legend-swatch.utility{height:10px;background:#65d6bd55;border:1px solid #65d6bd}.legend-swatch.marker{width:7px;height:7px;border-radius:50%;background:#65d6bd;border:1px solid #fff}.legend-swatch.marker-yellow{background:#ffd84d}.legend-swatch.marker-orange{background:#ff9f43}.legend-swatch.marker-red{background:#ff7777}.graph-status{font-size:13px;font-weight:750;margin-top:10px;min-height:20px}.note{border-left:3px solid var(--warn);padding:10px 12px;background:#2d281f;border-radius:0 10px 10px 0;color:#e8d8b8;font-size:12px}
 .status{font-size:12px;color:var(--accent);min-height:18px;margin-top:9px}.footer{font-size:11px;color:#8fa2b7;text-align:center;padding:4px 14px 20px;max-width:850px;margin:auto}
-.app-version-footer {
-  text-align: center;
-  color: rgba(158,176,196,0.55);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 0 14px 18px;
-  margin: 0 auto;
-}
 @media(min-width:720px){main{grid-template-columns:1fr 1fr;align-items:start}.input-card{grid-column:1}.detail-card{grid-column:1/-1}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.card{padding:14px}.metrics{gap:7px}.metric{padding:10px}}
 
@@ -119,8 +111,12 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
 [hidden]{display:none !important;}
 
 
-/* Fuel consumption card and iOS-style scroll time picker */
-.fuel-consumption-card{grid-column:1/-1;background:linear-gradient(150deg,rgba(24,43,65,.97),rgba(17,32,49,.98));border:1px solid #355b80}
+/* Fuel consumption popup and iOS-style scroll time picker */
+.fc-overlay{position:fixed;inset:0;z-index:2100;background:rgba(2,8,15,.72);display:none;align-items:flex-end;justify-content:center;padding:14px}
+.fc-overlay.open{display:flex}
+.fc-sheet{width:min(100%,460px);background:linear-gradient(150deg,#192b42,#111f31);border:1px solid #45617c;border-radius:22px 22px 18px 18px;padding:18px;box-shadow:0 18px 60px #0009;max-height:min(88vh,720px);overflow:auto;animation:calcSlide .18s ease-out}
+.fc-sheet .calc-head{margin-bottom:16px}
+.fc-sheet .calc-title{margin:0}
 .fc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .fc-output{background:#0d1a29;border:1px solid #293e55;border-radius:12px;padding:12px;min-height:74px;display:flex;flex-direction:column;justify-content:center}
 .fc-output .k{font-size:11px;color:#a8bacb;text-transform:uppercase;letter-spacing:.06em;font-weight:750}
@@ -145,6 +141,48 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
 .time-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:13px}.time-actions .btn{min-width:86px}
 @media(max-width:380px){.fc-grid{gap:8px}.fc-output{padding:10px}.fc-output .v{font-size:22px}.time-sheet{padding:15px}.time-option{font-size:39px}}
 
+
+/* Three-tab floating navigation redesign */
+.app-header{padding:20px 18px 12px}
+.header-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand-row{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.brand-row h1{margin:0}
+.app-version{display:inline-flex;align-items:center;color:#9eb0c4;background:#132235;border:1px solid #2b4057;border-radius:999px;padding:3px 8px;font-size:10px;font-weight:750;letter-spacing:.02em}
+.feedback-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:7px 11px;border:1px solid #2b4057;border-radius:999px;background:#132235;color:#9eb0c4;font:650 12px system-ui;text-decoration:none;white-space:nowrap}
+.feedback-action svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.feedback-action:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.weather-condition,.weather-label,.fc-output .k{color:var(--accent)}
+main{display:block;padding-bottom:88px}
+.tab-panel[hidden]{display:none!important}
+.weight-layout{display:grid;gap:14px}
+.weight-layout .detail-card,.weight-layout .envelope-card{grid-column:1/-1}
+.fc-card{max-width:720px;margin:0 auto}
+.fc-card .calc-title{margin:0 0 16px}
+.fc-card .fc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fc-card .fc-hint{margin-top:12px}
+.bottom-nav-wrap{position:fixed;z-index:1500;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;padding:0 16px;pointer-events:none}
+.bottom-nav{position:relative;isolation:isolate;width:min(330px,100%);height:54px;padding:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;background:#132235;border:1px solid #2b4057;border-radius:999px;box-shadow:0 12px 34px #0008,0 2px 8px #0005;pointer-events:auto;overflow:hidden}
+.nav-highlight{position:absolute;z-index:-1;left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/3);border-radius:999px;background:#123b4d;transform:translateX(100%);transition:transform 350ms cubic-bezier(.2,.8,.2,1);will-change:transform}
+.nav-tab{height:100%;min-width:0;border:0;background:transparent;color:#9eb0c4;display:flex;align-items:center;justify-content:center;border-radius:999px;cursor:pointer;padding:7px;transition:color 180ms ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nav-tab svg{width:29px;height:29px;display:block;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:color 180ms ease,transform 180ms ease}
+.nav-tab[aria-selected="true"]{color:#65d6bd}
+.nav-tab[aria-selected="true"] svg{transform:scale(1.04)}
+.nav-tab:focus-visible{outline:2px solid #65d6bd;outline-offset:-3px}
+.nav-tab:disabled{opacity:.35;cursor:not-allowed}
+
+@media(min-width:720px){.weight-layout{grid-template-columns:1fr 1fr;align-items:start}.weight-layout .input-card{grid-column:1}.weight-layout .detail-card,.weight-layout .envelope-card{grid-column:1/-1}.fc-card{margin:0 auto}}
+@media(max-width:380px){.bottom-nav{height:54px;width:min(300px,100%)}.nav-tab svg{width:28px;height:28px}.app-header{padding:17px 14px 10px}.app-version{font-size:10px;padding:3px 7px}.feedback-action{min-height:34px;padding:6px 9px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.nav-highlight,.nav-tab,.nav-tab svg{transition:none}}
+ 
+/* Horizontal screen transitions: header and floating navigation stay in place */
+main{position:relative;overflow:hidden}
+.tab-panel{transition:transform 350ms cubic-bezier(.22,.75,.25,1),opacity 280ms ease}
+.tab-panel.tab-enter{display:block!important;position:relative;transform:translateX(var(--slide-from, 32px));opacity:0}
+.tab-panel.tab-current{display:block!important;position:relative;transform:translateX(0);opacity:1}
+.tab-panel.tab-exit{display:block!important;position:absolute;inset:0 auto auto 0;width:100%;transform:translateX(var(--slide-to, -32px));opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.tab-panel{transition:none}}
+
+
 </style>
 </head>
 <body>
@@ -154,14 +192,21 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
     <button class="update-button" id="updateNowBtn">Update now</button>
   </div>
 </div>
-<header>
-  <div class="eyebrow">Offline flight tool</div>
-  <h1>Load <span style="color:var(--accent)">&</span> Trim</h1>
-  <p class="sub">Choose an aircraft, enter fuel and crew weights, and calculate take-off weight and centre of gravity.</p>
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand-row">
+      <h1>Load <span style="color:var(--accent)">&amp;</span> Trim</h1>
+      <span class="app-version" id="appVersion">v1.1.12</span>
+    </div>
+    <a class="feedback-action" href="https://docs.google.com/forms/d/e/1FAIpQLSd91IQ5RaVqidlUK_JyI3nb1BdxonXXi3t2sBGOKtOsW5OLMA/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" aria-label="Send feedback">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.2-3A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8.5 11.5h7M8.5 14.5h4.5"/></svg>
+      Feedback
+    </a>
+  </div>
 </header>
 <main>
-
-<section class="weather-card" aria-label="Local weather and wind observation">
+  <section class="tab-panel" id="weatherPanel" data-panel="weather" hidden>
+    <section class="weather-card" aria-label="Local weather and wind observation">
   <div class="weather-top">
     <div class="weather-location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><span id="weatherCity">Local area</span></div>
     <div id="weatherLiveState" class="weather-live">● Live</div>
@@ -190,8 +235,10 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
   <div class="weather-loading" id="weatherMessage" aria-live="polite">Waiting for location permission…</div>
   <button id="weatherEnable" class="weather-enable" type="button">Enable location &amp; get weather</button>
 </section>
-
-  <section class="card input-card">
+  </section>
+  <section class="tab-panel" id="weightPanel" data-panel="weight">
+    <div class="weight-layout">
+      <section class="card input-card">
     <h2 class="section-title">Flight inputs</h2>
     <div class="form-grid">
       <div class="field"><label for="aircraft">Aircraft registration</label><select id="aircraft"></select></div>
@@ -199,11 +246,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
       <div class="field"><label for="pilot">Pilot weight (kg)</label><input id="pilot" type="number" min="0" step="0.1" placeholder="Enter value" inputmode="decimal"></div>
       <div class="field"><label for="copilot">Co-pilot weight (kg)</label><input id="copilot" type="number" min="0" step="0.1" placeholder="Enter value" inputmode="decimal"></div>
     </div>
-    <div class="flight-actions">
-      <button class="btn primary flight-action" id="saveBtn" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l4 4v14H3V3h1Z"/><path d="M7 3v7h10V3M7 21v-8h10v8"/></svg>
-        <span>Save</span>
-      </button>
+    <div class="flight-actions" style="grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:none;margin-top:18px">
       <button class="btn flight-action" id="calculatorBtn" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h1m3 0h1m3 0h1M8 18h1m3 0h1m3 0h1"/></svg>
         <span>Calculator</span>
@@ -215,23 +258,16 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
     </div>
     <div class="status" id="status" aria-live="polite"></div>
   </section>
-
-  <section class="card detail-card">
+      <section class="card detail-card">
     <h2 class="section-title">Weight & moment breakdown</h2>
     <table class="breakdown">
       <thead><tr><th>Item</th><th>Weight</th><th>Arm (in)</th><th>Moment</th></tr></thead>
       <tbody id="breakdown"></tbody>
     </table>
-    <div class="hint" id="calculationHint" style="margin-top:12px">Fuel density: 0.72 kg/L · Fuel arm: 48 in · Pilot stations: 37 in. Taxi-fuel values are taken from your workbook.</div>
+    <div class="hint" id="calculationHint" style="margin-top:12px">Fuel density: 0.72 kg/L · Kg × 2.2 = lbs</div>
     <div class="note" style="margin-top:12px">Training / planning aid only. Always verify calculations, aircraft data, weight limits and CG envelope against the current approved aircraft documentation and your operator's procedures before flight.</div>
-    <div class="actions">
-      <button class="btn" id="exportBtn">Export saved records</button>
-      <button class="btn" id="importBtn">Import records</button>
-      <input type="file" id="importFile" accept="application/json,.json" hidden>
-    </div>
-    <div class="status" id="recordsStatus" aria-live="polite"></div>
   </section>
-  <section class="card envelope-card" id="envelopeSection" style="grid-column:1/-1">
+      <section class="card envelope-card" id="envelopeSection" style="grid-column:1/-1">
     <h2 class="section-title">Centre of gravity envelope · <span id="envelopeModel">—</span></h2>
     <div class="hint" id="envelopeCaption">Envelope selected automatically from the aircraft registration.</div>
     <div class="graph-wrap"><svg id="cgGraph" class="cg-graph" viewBox="0 0 720 500" role="img" aria-label="Aircraft centre of gravity envelope with calculated point">
@@ -243,20 +279,54 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
     </svg></div>
     <div class="graph-legend"><span class="legend-item"><i class="legend-swatch"></i>Normal category envelope</span><span class="legend-item"><i class="legend-swatch utility"></i>Utility category region</span><span class="legend-item"><i class="legend-swatch marker"></i>Well inside</span><span class="legend-item"><i class="legend-swatch marker marker-yellow"></i>Near boundary</span><span class="legend-item"><i class="legend-swatch marker marker-orange"></i>On boundary</span><span class="legend-item"><i class="legend-swatch marker marker-red"></i>Outside</div>
     <div id="graphStatus" class="graph-status" aria-live="polite">Enter flight weights to plot the result.</div>
-    <div class="note" style="margin-top:10px">Envelope boundaries are traced from the uploaded POH Figure 6-8 charts and are for training display only. Verify exact limits and applicability against the current approved aircraft documentation before operational use.</div>
   </section>
-  <section class="card fuel-consumption-card" id="fuelConsumptionCard">
-    <h2 class="section-title">Fuel Consumption</h2>
-    <div class="fc-grid">
-      <div class="field"><label for="fcFuelLoaded">Fuel Loaded (L)</label><input id="fcFuelLoaded" type="number" min="0" step="0.1" placeholder="Enter fuel" inputmode="decimal"></div>
-      <div class="field"><label for="fcTimeDisplay">Time Flown</label><button class="time-open" id="fcTimeDisplay" type="button" aria-haspopup="dialog">00:00</button></div>
-      <div class="fc-output"><div class="k">Fuel Consumed</div><div class="v" id="fcConsumed">0 L</div></div>
-      <div class="fc-output remaining" id="fcRemainingBox"><div class="k">Fuel Remaining</div><div class="v" id="fcRemaining">— L</div></div>
     </div>
-    <div class="fc-error" id="fcError" role="alert">Fuel remaining cannot be below 0 L. Check the fuel loaded or time flown.</div>
-    <div class="hint" style="margin-top:10px">Fuel consumption is calculated at approximately 30 L per hour and rounded up to the next 5-litre increment.</div>
+  </section>
+  <section class="tab-panel" id="fuelPanel" data-panel="fuel" hidden>
+    <section class="card fc-card" aria-label="Fuel consumption calculator">
+    <h2 class="section-title calc-title" id="fuelConsumptionTitle">Fuel Consumption</h2>
+    <div class="note" id="fcUnavailable" hidden>Fuel consumption calculation is available for the single-engine aircraft in this tool.</div>
+    <div id="fcCalculatorContent">
+    <div class="fc-grid">
+        <div class="field"><label for="fcFuelLoaded">Fuel Loaded (L)</label><input id="fcFuelLoaded" type="number" min="0" step="0.1" placeholder="Enter fuel" inputmode="decimal"></div>
+        <div class="field"><label for="fcTimeDisplay">Time Flown</label><button class="time-open" id="fcTimeDisplay" type="button" aria-haspopup="dialog">00:00</button></div>
+        <div class="fc-output"><div class="k">Fuel Consumed</div><div class="v" id="fcConsumed">0 L</div></div>
+        <div class="fc-output remaining" id="fcRemainingBox"><div class="k">Fuel Remaining</div><div class="v" id="fcRemaining">— L</div></div>
+      </div>
+      <div class="fc-error" id="fcError" role="alert">Fuel remaining cannot be below 0 L. Check the fuel loaded or time flown.</div>
+      <div class="hint fc-hint">Fuel consumption is calculated at approximately 30 L per hour and rounded up to the next 5-litre increment.</div>
+    </div>
+    </section>
   </section>
 </main>
+<div class="bottom-nav-wrap">
+  <nav class="bottom-nav" role="tablist" aria-label="Main navigation">
+    <span class="nav-highlight" id="navHighlight" aria-hidden="true"></span>
+    <button class="nav-tab" id="navWeather" type="button" role="tab" aria-label="Weather" aria-selected="false" aria-controls="weatherPanel" data-tab="weather">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <!-- Sun sits clearly above/right of the cloud, matching the supplied reference -->
+        <circle cx="16.1" cy="7.1" r="3.15"/>
+        <path d="M16.1 1.5v1.15M16.1 11.55v1.15M10.5 7.1h1.15M20.55 7.1h1.15M12.15 3.15l.82.82M19.23 10.23l.82.82M20.05 3.15l-.82.82"/>
+        <path d="M14.05 18.9H6.65a3.75 3.75 0 1 1 .35-7.48 5.15 5.15 0 0 1 9.75 1.65 2.95 2.95 0 0 1-2.7 5.83Z"/>
+      </svg>
+    </button>
+    <button class="nav-tab" id="navWeight" type="button" role="tab" aria-label="Weight and Moment" aria-selected="true" aria-controls="weightPanel" data-tab="weight">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <!-- Symmetrical top-view aircraft outline, nose upper-right. Both wings and tail are mirrored exactly. -->
+        <g transform="rotate(45 12 12)">
+          <path d="M12 2.2C10.8 2.2 10.4 4.5 10.4 7V10L3.1 13.2Q2.3 13.7 3.1 14.3L10.2 13.2L10.5 17.8L8.3 20.4Q8 20.8 8.8 21L12 19.8L15.2 21Q16 20.8 15.7 20.4L13.5 17.8L13.8 13.2L20.9 14.3Q21.7 13.7 20.9 13.2L13.6 10V7C13.6 4.5 13.2 2.2 12 2.2Z"/>
+        </g>
+      </svg>
+    </button>
+    <button class="nav-tab" id="navFuel" type="button" role="tab" aria-label="Fuel Consumption" aria-selected="false" aria-controls="fuelPanel" data-tab="fuel">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 21V4.5A2.5 2.5 0 0 1 6.5 2h7A2.5 2.5 0 0 1 16 4.5V21"/>
+        <path d="M3 21h14M7 6h6v5H7z"/>
+        <path d="M16 7h1.2l2.3 2.5v7a1.8 1.8 0 0 0 3.5 0v-6l-2-2.2"/>
+      </svg>
+    </button>
+  </nav>
+</div>
 
 <div class="calc-overlay" id="calculatorOverlay" aria-hidden="true">
   <section class="calc-sheet" role="dialog" aria-modal="true" aria-labelledby="calculatorTitle">
@@ -284,23 +354,17 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6bd
 
 <div class="whatsnew-overlay" id="whatsNewOverlay" aria-hidden="true">
   <section class="whatsnew-sheet" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
-    <div class="whatsnew-version" id="whatsNewVersion">Version 1.1.10</div>
+    <div class="whatsnew-version" id="whatsNewVersion">Version 1.1.12</div>
     <h2 class="whatsnew-title" id="whatsNewTitle">What’s New</h2>
     <ul class="whatsnew-list" id="whatsNewList"></ul>
     <div class="whatsnew-divider"></div>
-    <div class="whatsnew-previous-version" id="whatsNewPreviousVersion">Version 1.1.9</div>
+    <div class="whatsnew-previous-version" id="whatsNewPreviousVersion">Version 1.1.11</div>
     <ul class="whatsnew-list" id="whatsNewPreviousList"></ul>
     <button class="whatsnew-close" id="whatsNewClose" type="button">Close</button>
   </section>
 </div>
 
-<div class="feedback-footer">
-  Have suggestions, feedback or encountered an issue? We’d love to hear from you.<br>
-  <a href="https://docs.google.com/forms/d/e/1FAIpQLSd91IQ5RaVqidlUK_JyI3nb1BdxonXXi3t2sBGOKtOsW5OLMA/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">Share Your Feedback</a>
-</div>
-<div class="app-version-footer" id="appVersionFooter">
-  Version 1.1.10
-</div>
+
 
 <div class="time-overlay" id="timeOverlay" aria-hidden="true">
   <div class="time-sheet" role="dialog" aria-modal="true" aria-labelledby="timePickerTitle">
@@ -385,9 +449,7 @@ function calculate(){
  const a=AIRCRAFT[aircraft.value], validFuel=validateFuel(a), fuelL=num("fuel"), pilot=num("pilot"), copilot=num("copilot");
  const isMulti=!!a.multi;
  $("envelopeSection").hidden=isMulti;
- $("calculationHint").textContent=isMulti
-  ? "Fuel density: 0.72 kg/L · Empty-weight arm: 14.95 in · Pilot and co-pilot arms: −37.4 in · Fuel arm: 30.32 in · No taxi-fuel deduction."
-  : "Fuel density: 0.72 kg/L · Fuel arm: 48 in · Pilot stations: 37 in. Taxi-fuel values are taken from your workbook.";
+ $("calculationHint").textContent="Fuel density: 0.72 kg/L · Kg × 2.2 = lbs";
  if(!validFuel){
   $("breakdown").innerHTML="";
   if(!isMulti){$("graphStatus").textContent="Correct the fuel load to plot the result.";$("graphMarker").innerHTML="";}
@@ -455,8 +517,7 @@ function fcSyncFromFlight(force=false){
 }
 $('fcFuelLoaded').addEventListener('input',()=>{fcManualFuel=true;fcCalculate();});
 $('fuel').addEventListener('input',()=>fcSyncFromFlight());
-$('aircraft').addEventListener('change',()=>{fcManualFuel=false;fcSyncFromFlight(true);$('fuelConsumptionCard').hidden=!!AIRCRAFT[aircraft.value].multi;});
-$('fuelConsumptionCard').hidden=!!AIRCRAFT[aircraft.value].multi;
+$('aircraft').addEventListener('change',()=>{fcManualFuel=false;fcSyncFromFlight(true);syncFuelConsumptionButton();});
 fcSyncFromFlight(true);
 
 // Cyclic scroll-wheel picker: swipe down from 00 to 59/23, swipe up to 01.
@@ -487,14 +548,90 @@ function closeTimePicker(){timeOverlay.classList.remove('open');timeOverlay.setA
 $('fcTimeDisplay').addEventListener('click',openTimePicker);
 $('timeClose').addEventListener('click',closeTimePicker);$('timeCancel').addEventListener('click',closeTimePicker);
 $('timeOk').addEventListener('click',()=>{fcHours=selectedWheelValue(hoursWheel);fcMinutes=selectedWheelValue(minutesWheel);$('fcTimeDisplay').textContent=fcFormatTime();fcCalculate();closeTimePicker();});
+
+function syncFuelConsumptionButton(){
+  const isMulti=!!AIRCRAFT[aircraft.value].multi;
+  $('navFuel').disabled=isMulti;
+  $('navFuel').title=isMulti?'Fuel consumption is unavailable for this multi-engine aircraft':'Fuel Consumption';
+  $('fcUnavailable').hidden=!isMulti;
+  $('fcCalculatorContent').hidden=isMulti;
+}
+let activeTabIndex=1;
+let tabTransitionTimer=null;
+function initializeTabState(){
+  const tabs=['weather','weight','fuel'];
+  activeTabIndex=1; // Weight & Moment is the default landing tab.
+  tabs.forEach((tab,index)=>{
+    const panel=$(tab+'Panel');
+    const button=$('nav'+tab.charAt(0).toUpperCase()+tab.slice(1));
+    const selected=index===activeTabIndex;
+    panel.hidden=!selected;
+    panel.classList.remove('tab-enter','tab-exit');
+    panel.classList.toggle('tab-current',selected);
+    panel.style.removeProperty('display');
+    button.setAttribute('aria-selected',String(selected));
+  });
+  $('navHighlight').style.transform='translateX(100%)';
+}
+function switchTab(name){
+  const tabs=['weather','weight','fuel'];
+  if(name==='fuel'&&!!AIRCRAFT[aircraft.value].multi) return;
+  const index=tabs.indexOf(name);if(index<0)return;
+  if(index===activeTabIndex)return;
+  const currentName=tabs[activeTabIndex];
+  const currentPanel=$(currentName+'Panel');
+  const nextPanel=$(name+'Panel');
+  const direction=index>activeTabIndex?-1:1;
+  if(tabTransitionTimer){clearTimeout(tabTransitionTimer);tabTransitionTimer=null;}
+
+  // Make the incoming panel explicitly renderable before starting the first transition.
+  document.querySelectorAll('.tab-panel').forEach(panel=>{
+    panel.classList.remove('tab-enter','tab-current','tab-exit');
+    if(panel!==currentPanel&&panel!==nextPanel){panel.hidden=true;panel.style.removeProperty('display');}
+  });
+  currentPanel.hidden=false;
+  nextPanel.hidden=false;
+  currentPanel.style.display='block';
+  nextPanel.style.display='block';
+  nextPanel.style.setProperty('--slide-from',`${direction*42}px`);
+  currentPanel.style.setProperty('--slide-to',`${-direction*42}px`);
+  nextPanel.classList.add('tab-enter');
+  currentPanel.classList.add('tab-current');
+  // Commit the starting position before applying the animated destination.
+  void nextPanel.offsetWidth;
+  requestAnimationFrame(()=>{
+    nextPanel.classList.remove('tab-enter');
+    nextPanel.classList.add('tab-current');
+    currentPanel.classList.remove('tab-current');
+    currentPanel.classList.add('tab-exit');
+  });
+  tabs.forEach(tab=>{
+    const button=$('nav'+tab.charAt(0).toUpperCase()+tab.slice(1));
+    button.setAttribute('aria-selected',String(tab===name));
+  });
+  $('navHighlight').style.transform=`translateX(${index*100}%)`;
+  activeTabIndex=index;
+  if(name==='fuel')fcSyncFromFlight();
+  window.scrollTo({top:0,behavior:'smooth'});
+  tabTransitionTimer=setTimeout(()=>{
+    currentPanel.hidden=true;
+    currentPanel.classList.remove('tab-enter','tab-current','tab-exit');
+    currentPanel.style.removeProperty('display');
+    nextPanel.classList.remove('tab-enter','tab-exit');
+    nextPanel.classList.add('tab-current');
+    nextPanel.style.removeProperty('display');
+    currentPanel.style.removeProperty('--slide-to');
+    nextPanel.style.removeProperty('--slide-from');
+    tabTransitionTimer=null;
+  },440);
+}
+document.querySelectorAll('.nav-tab').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.tab)));
+syncFuelConsumptionButton();
+initializeTabState();
 timeOverlay.addEventListener('click',e=>{if(e.target===timeOverlay)closeTimePicker();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&timeOverlay.classList.contains('open'))closeTimePicker();});
 $('fcTimeDisplay').textContent=fcFormatTime();fcCalculate();
-function getRecords(){try{return JSON.parse(localStorage.getItem("loadTrimRecords")||"[]")}catch{return []}}
-$("saveBtn").addEventListener("click",()=>{const r=calculate();if(!r){$("status").textContent="Correct the fuel load before saving.";return;}const records=getRecords();records.unshift(r);localStorage.setItem("loadTrimRecords",JSON.stringify(records));$("status").textContent="Calculation saved on this device.";});
 $("resetBtn").addEventListener("click",()=>{$("fuel").value="";$("pilot").value="";$("copilot").value="";fcManualFuel=false;fcHours=0;fcMinutes=0;$("fcTimeDisplay").textContent=fcFormatTime();fcSyncFromFlight(true);$("status").textContent="Inputs reset.";calculate()});
-$("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(getRecords(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="load-trim-records.json";a.click();URL.revokeObjectURL(a.href);$("recordsStatus").textContent="Export file prepared."});
-$("importBtn").addEventListener("click",()=>$("importFile").click());
-$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data))throw Error("Invalid format");localStorage.setItem("loadTrimRecords",JSON.stringify([...data,...getRecords()]));$("recordsStatus").textContent=`Imported ${data.length} record(s).`; }catch(err){$("recordsStatus").textContent="Import failed: choose a valid exported JSON file."}e.target.value=""});
 // Calculator popup controls and arithmetic engine.
 const calcOverlay=$('calculatorOverlay');
 let calcInput='0', calcPrevious='';
@@ -544,6 +681,7 @@ $('calcKeys').addEventListener('click',e=>{
  calcRender();
 });
 calculate();
+switchTab('weight');
 
 // Local weather display. Open-Meteo provides modelled current conditions; pressure is a sea-level estimate, not an official METAR QNH.
 const WEATHER_CACHE_KEY = "loadTrimWeatherCacheV1";
@@ -667,6 +805,7 @@ function renderWhatsNewItems(targetId,items){
 }
 function showWhatsNew(data){
  const version=String(data.version||'');
+ $('appVersion').textContent=`v${version}`;
  $('whatsNewVersion').textContent=`Version ${version}`;
  $('whatsNewPreviousVersion').textContent=`Version ${String(data.previousVersion||'1.1.8')}`;
  renderWhatsNewItems('whatsNewList',data.changes||[]);
@@ -694,10 +833,7 @@ async function checkForAppUpdate() {
     const seen = localStorage.getItem("loadTrimChangelogSeenVersion");
     const pending = localStorage.getItem("loadTrimPendingVersion");
     currentAppVersion = latest;
-    const versionFooter = document.getElementById("appVersionFooter");
-if (versionFooter) {
-  versionFooter.textContent = `Version ${latest}`;
-}
+    $('appVersion').textContent = `v${latest}`;
     // Show once after a successful update. This also supports the older updater,
     // which stored the new version before reloading and therefore has no pending flag.
     if (installed && (pending === latest || installed === latest) && seen !== latest) {
@@ -714,33 +850,18 @@ $("updateNowBtn").addEventListener("click", async () => {
   const btn = $("updateNowBtn"); btn.disabled = true; btn.textContent = "Updating…";
   try {
     if (currentAppVersion) localStorage.setItem("loadTrimPendingVersion", currentAppVersion);
-
-    // Remove only this app's caches. Keep the service-worker registration in
-    // place so the offline app is not left temporarily without a worker.
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(reg => reg.unregister()));
+    }
     if ("caches" in window) {
       const keys = await caches.keys();
-      await Promise.all(keys
-        .filter(k => k.startsWith("load-trim-offline-"))
-        .map(k => caches.delete(k)));
+      await Promise.all(keys.filter(k => k.startsWith("load-trim-offline-")).map(k => caches.delete(k)));
     }
-
-    // Ask the current registration to check the deployed worker immediately.
-    if ("serviceWorker" in navigator) {
-      const registration = await navigator.serviceWorker.getRegistration("./");
-      if (registration) await registration.update().catch(() => {});
-    }
-
-    // A unique query string bypasses any stale navigation entry. The updated
-    // worker also uses network-first handling for HTML navigations.
     const url = new URL(window.location.href);
-    url.searchParams.set("appVersion", currentAppVersion || "update");
-    url.searchParams.set("refresh", String(Date.now()));
+    url.searchParams.set("appVersion", currentAppVersion || Date.now());
     window.location.replace(url.toString());
-  } catch (e) {
-    const url = new URL(window.location.href);
-    url.searchParams.set("refresh", String(Date.now()));
-    window.location.replace(url.toString());
-  }
+  } catch (e) { window.location.reload(); }
 });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));

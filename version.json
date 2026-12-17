@@ -1,16 +1,24 @@
 {
-  "version": "1.1.10",
+  "version": "1.1.12",
   "changes": [
     {
-      "title": "A new clean UI with Take-Off Weight in lbs added to the Weight & Moment Breakdown.",
-      "description": ""
+      "title": "A Complete New Layout",
+      "description": "Three-tab navigation — Switch easily between Weather, Weight & Moment, and Fuel Consumption using the new navigation bar."
+    },
+    {
+      "title": "Refined interface",
+      "description": "Enjoy the refreshed layout, animated tab transitions, and a cleaner header with quick access to Feedback."
+    },
+    {
+      "title": "Fuel Consumption tab",
+      "description": "Access the fuel consumption calculator in its own dedicated tab."
     }
   ],
-  "previousVersion": "1.1.9",
+  "previousVersion": "1.1.11",
   "previousChanges": [
     {
-      "title": "Feedback & Support section added.",
-      "description": "Students can now submit suggestions, complaints and bug reports directly through the app."
+      "title": "Fuel Consumption",
+      "description": "Access the Fuel Consumption calculator directly from Flight Inputs."
     }
   ]
 }
