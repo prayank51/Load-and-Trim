@@ -183,6 +183,41 @@ main{position:relative;overflow:hidden}
 @media(prefers-reduced-motion:reduce){.tab-panel{transition:none}}
 
 
+
+/* Private instructor directory */
+.instructor-overlay{position:fixed;inset:0;z-index:5000;display:none;background:#0b1420;color:var(--text);overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 15px calc(24px + env(safe-area-inset-bottom))}
+.instructor-overlay.open{display:block;animation:calcSlide .18s ease-out}
+.instructor-shell{width:min(100%,620px);margin:0 auto}
+.instructor-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.instructor-top h2{font-size:20px;margin:0;color:var(--text)}
+.instructor-subtitle{font-size:12px;color:var(--muted);margin-top:5px}
+.instructor-actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+.instructor-action{border:1px solid #36516a;background:#172b40;color:var(--text);border-radius:12px;padding:11px 13px;font-weight:700;cursor:pointer}
+.instructor-action.primary{background:var(--accent);border-color:var(--accent);color:#09231f}
+.instructor-list{display:grid;gap:10px}
+.instructor-item{background:#132235;border:1px solid #2b4057;border-radius:15px;padding:14px}
+.instructor-item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+.instructor-name{font-weight:800;font-size:15px;overflow-wrap:anywhere}
+.instructor-source{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-top:3px}
+.instructor-details{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.instructor-detail-label{display:block;color:var(--muted);font-size:10px;margin-bottom:3px}
+.instructor-detail-value{font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.instructor-empty{border:1px dashed #40566c;border-radius:14px;padding:20px;text-align:center;color:var(--muted);font-size:13px}
+.instructor-form{background:#132235;border:1px solid #2b4057;border-radius:16px;padding:15px;margin-top:16px}
+.instructor-form h3{font-size:15px;margin:0 0 13px}
+.instructor-field{display:grid;gap:6px;margin-bottom:11px}
+.instructor-field label{font-size:12px;color:#b8c8d8}
+.instructor-field input{width:100%;box-sizing:border-box;background:#0b1725;color:var(--text);border:1px solid #354b63;border-radius:10px;padding:12px;font:inherit}
+.instructor-form-buttons{display:flex;gap:9px}
+.instructor-form-buttons button{flex:1}
+.instructor-small{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
+.instructor-icon-btn{border:1px solid #40566c;background:#1a2d42;color:#d5e2ef;border-radius:9px;padding:7px 9px;font-size:12px;cursor:pointer}
+.instructor-lock-overlay{position:fixed;inset:0;z-index:5100;display:none;align-items:center;justify-content:center;background:#020810c9;padding:18px}
+.instructor-lock-overlay.open{display:flex}
+.instructor-lock-card{width:min(100%,390px);background:#132235;border:1px solid #3a526b;border-radius:20px;padding:18px;box-shadow:0 18px 60px #0009}
+.instructor-lock-card h3{margin:0 0 14px;font-size:17px}
+.instructor-lock-card input{width:100%;box-sizing:border-box;background:#0b1725;color:var(--text);border:1px solid #354b63;border-radius:10px;padding:12px;font:inherit;margin:7px 0 12px}
+.instructor-lock-error{min-height:17px;color:#ff9a9a;font-size:12px;margin:-5px 0 8px}
 </style>
 </head>
 <body>
@@ -328,6 +363,39 @@ main{position:relative;overflow:hidden}
   </nav>
 </div>
 
+<section class="instructor-overlay" id="instructorOverlay" aria-hidden="true">
+  <div class="instructor-shell">
+    <div class="instructor-top">
+      <div><h2>Instructor Directory</h2><div class="instructor-subtitle">Instructor details for weight &amp; balance calculations</div></div>
+      <button class="calc-close" id="instructorClose" type="button" aria-label="Close instructor directory">×</button>
+    </div>
+    <div class="instructor-actions">
+      <button class="instructor-action primary" id="addInstructorBtn" type="button">＋ Add Instructor</button>
+      <button class="instructor-action" id="changeInstructorPinBtn" type="button">♧ Change Secret PIN</button>
+    </div>
+    <div class="instructor-list" id="instructorList"></div>
+    <section class="instructor-form" id="instructorForm" hidden>
+      <h3 id="instructorFormTitle">Add Instructor</h3>
+      <div class="instructor-field"><label for="instructorNameInput">Instructor name</label><input id="instructorNameInput" maxlength="80" autocomplete="name" placeholder="Enter full name"></div>
+      <div class="instructor-field"><label for="instructorLicenceInput">Licence number</label><input id="instructorLicenceInput" maxlength="60" placeholder="Enter licence number"></div>
+      <div class="instructor-field"><label for="instructorWeightInput">Weight (kg)</label><input id="instructorWeightInput" type="number" min="0" max="300" step="0.1" inputmode="decimal" placeholder="Enter weight"></div>
+      <div class="instructor-form-buttons"><button class="instructor-action" id="cancelInstructorBtn" type="button">Cancel</button><button class="instructor-action primary" id="saveInstructorBtn" type="button">Save Instructor</button></div>
+      <div class="instructor-small" id="instructorFormNote">Personal entries are stored only on this device. Default instructor corrections are saved only on this device.</div>
+    </section>
+    <p class="instructor-small">This PIN is a convenience lock, not strong security. Instructor information is stored locally on this device.</p>
+  </div>
+</section>
+<div class="instructor-lock-overlay" id="instructorPinOverlay" aria-hidden="true">
+  <section class="instructor-lock-card" role="dialog" aria-modal="true" aria-labelledby="instructorPinTitle">
+    <h3 id="instructorPinTitle">Change Secret PIN</h3>
+    <label for="instructorCurrentPin">Current PIN</label><input id="instructorCurrentPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="current-password" placeholder="4-digit PIN">
+    <label for="instructorNewPin">New PIN</label><input id="instructorNewPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" placeholder="Enter new 4-digit PIN">
+    <label for="instructorConfirmPin">Confirm new PIN</label><input id="instructorConfirmPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" placeholder="Re-enter new PIN">
+    <div class="instructor-lock-error" id="instructorPinError" aria-live="polite"></div>
+    <div class="instructor-form-buttons"><button class="instructor-action" id="cancelPinChangeBtn" type="button">Cancel</button><button class="instructor-action primary" id="savePinChangeBtn" type="button">Save PIN</button></div>
+  </section>
+</div>
+
 <div class="calc-overlay" id="calculatorOverlay" aria-hidden="true">
   <section class="calc-sheet" role="dialog" aria-modal="true" aria-labelledby="calculatorTitle">
     <div class="calc-head">
@@ -354,7 +422,7 @@ main{position:relative;overflow:hidden}
 
 <div class="whatsnew-overlay" id="whatsNewOverlay" aria-hidden="true">
   <section class="whatsnew-sheet" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
-    <div class="whatsnew-version" id="whatsNewVersion">Version 1.1.12</div>
+    <div class="whatsnew-version" id="whatsNewVersion">Version 1.1.13</div>
     <h2 class="whatsnew-title" id="whatsNewTitle">What’s New</h2>
     <ul class="whatsnew-list" id="whatsNewList"></ul>
     <div class="whatsnew-divider"></div>
@@ -634,7 +702,7 @@ $('fcTimeDisplay').textContent=fcFormatTime();fcCalculate();
 $("resetBtn").addEventListener("click",()=>{$("fuel").value="";$("pilot").value="";$("copilot").value="";fcManualFuel=false;fcHours=0;fcMinutes=0;$("fcTimeDisplay").textContent=fcFormatTime();fcSyncFromFlight(true);$("status").textContent="Inputs reset.";calculate()});
 // Calculator popup controls and arithmetic engine.
 const calcOverlay=$('calculatorOverlay');
-let calcInput='0', calcPrevious='';
+let calcInput='0', calcPrevious='', calcStarted=false;
 function calcRender(){ $('calcValue').textContent=calcInput; $('calcExpression').textContent=calcPrevious; }
 function calcOpen(){ calcOverlay.classList.add('open'); calcOverlay.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; calcRender(); }
 function calcClose(){ calcOverlay.classList.remove('open'); calcOverlay.setAttribute('aria-hidden','true'); document.body.style.overflow=''; $('calculatorBtn').focus(); }
@@ -642,14 +710,15 @@ function calcAppend(v){
  if(v==='.' ){
   const part=calcInput.split(/[+\-*/]/).pop(); if(part.includes('.')) return;
   if(/[+\-*/]$/.test(calcInput)) calcInput+='0';
-  calcInput+='.'; return;
+  calcInput+='.'; calcStarted=true; return;
  }
  if(/[+\-*/]/.test(v)){
   if(calcInput==='0' && v!=='-') return;
   if(/[+\-*/]$/.test(calcInput)) calcInput=calcInput.slice(0,-1)+v; else calcInput+=v;
-  return;
+  calcStarted=true; return;
  }
- if(calcInput==='0') calcInput=v; else calcInput+=v;
+ if(!calcStarted && calcInput==='0') calcInput=v; else calcInput+=v;
+ calcStarted=true;
 }
 function calcEvaluate(expr){
  const tokens=expr.match(/(?:\d+\.?\d*|\.\d+)|[+\-*/]/g);
@@ -666,7 +735,7 @@ calcOverlay.addEventListener('click',e=>{if(e.target===calcOverlay)calcClose()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&calcOverlay.classList.contains('open'))calcClose()});
 $('calcKeys').addEventListener('click',e=>{
  const btn=e.target.closest('button[data-key]'); if(!btn)return; const key=btn.dataset.key;
- if(key==='clear'){calcInput='0';calcPrevious='';}
+ if(key==='clear'){calcInput='0';calcPrevious='';calcStarted=false;}
  else if(key==='backspace'){calcInput=calcInput.length>1?calcInput.slice(0,-1):'0';}
  else if(key==='percent'){
   const m=calcInput.match(/(\d+\.?\d*|\.\d+)$/); if(m)calcInput=calcInput.slice(0,-m[0].length)+String(Number(m[0])/100);
@@ -675,11 +744,108 @@ $('calcKeys').addEventListener('click',e=>{
   const m=calcInput.match(/(\d+\.?\d*|\.\d+)$/); if(m){const n=m[0];calcInput=calcInput.slice(0,-n.length)+(n.startsWith('-')?n.slice(1):'-'+n)} else if(calcInput==='0')calcInput='-0';
  }
  else if(key==='equals'){
-  try{const result=calcEvaluate(calcInput);calcPrevious=calcInput+' =';calcInput=String(Number(result.toPrecision(12)));}catch(err){calcPrevious=err.message;calcInput='0';}
+  if(/^\d{4}$/.test(calcInput)){
+   const enteredPin=calcInput;
+   verifyInstructorPin(enteredPin).then(ok=>{
+    if(ok){calcClose();openInstructorDirectory();}
+    // Wrong four-digit codes are intentionally silent; leave the calculator unchanged.
+   });
+   return;
+  }
+  try{const result=calcEvaluate(calcInput);calcPrevious=calcInput+' =';calcInput=String(Number(result.toPrecision(12)));calcStarted=true;}catch(err){calcPrevious=err.message;calcInput='0';}
  }
  else calcAppend(key);
  calcRender();
 });
+
+// Instructor directory: bundled defaults + device-local edits/additions and PIN.
+const DEFAULT_INSTRUCTORS = Object.freeze([
+ {id:'atharva',name:'Capt Atharva',licence:'C',weight:85},
+ {id:'chirag-doiphode',name:'Capt Chirag Doiphode',licence:'C',weight:85},
+ {id:'gurunam-singh',name:'Capt Gurunam Singh',licence:'C16805',weight:90},
+ {id:'madhavraj-singh',name:'Capt Madhavraj Singh',licence:'C',weight:''},
+ {id:'mahian-m',name:'Capt Mahian M',licence:'C20771',weight:90},
+ {id:'mahipal-singh',name:'Capt Mahipal Singh',licence:'C-163',weight:90},
+ {id:'nagasatya-j',name:'Capt Nagasatya J',licence:'C 22805',weight:85},
+ {id:'prashant-patil',name:'Capt Prashant Patil',licence:'C-16394',weight:92},
+ {id:'pratyay-acharya',name:'Capt Pratyay Acharya',licence:'C23333',weight:85},
+ {id:'samaira-h',name:'Capt Samaira H',licence:'C',weight:85},
+ {id:'sana-patil',name:'Capt Sana Patil',licence:'C',weight:''},
+ {id:'samuelson-r',name:'Capt Samuelson R',licence:'C-',weight:85},
+ {id:'suheil-sheikh',name:'Capt Suheil Sheikh',licence:'C21199',weight:90},
+ {id:'suprit-nair',name:'Capt Suprit Nair',licence:'C',weight:90},
+ {id:'tejas',name:'Capt Tejas',licence:'C',weight:''},
+ {id:'vartika-saxena',name:'Capt Vartika Saxena',licence:'C',weight:''},
+ {id:'vedang-lambe',name:'Capt Vedang Lambe',licence:'C22400',weight:85},
+ {id:'vijit-verma',name:'Capt Vijit Verma',licence:'C',weight:85}
+]);
+const INSTRUCTOR_PIN_KEY='loadTrimInstructorPinV1';
+const INSTRUCTOR_PERSONAL_KEY='loadTrimPersonalInstructorsV1';
+const INSTRUCTOR_DEFAULT_EDITS_KEY='loadTrimDefaultInstructorEditsV1';
+let instructorEditId=null, instructorEditSource=null, instructorHistoryActive=false;
+function getPersonalInstructors(){try{const v=JSON.parse(localStorage.getItem(INSTRUCTOR_PERSONAL_KEY)||'[]');return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[]}catch{return []}}
+function savePersonalInstructors(items){localStorage.setItem(INSTRUCTOR_PERSONAL_KEY,JSON.stringify(items));}
+function getDefaultInstructorEdits(){try{const v=JSON.parse(localStorage.getItem(INSTRUCTOR_DEFAULT_EDITS_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}}
+function saveDefaultInstructorEdits(items){localStorage.setItem(INSTRUCTOR_DEFAULT_EDITS_KEY,JSON.stringify(items));}
+// One-time maintenance migration: apply the revised bundled weights while preserving any local name/licence corrections.
+(function applyInstructorWeightMaintenance(){
+ const marker='loadTrimInstructorWeightsMaintenanceV2';
+ if(localStorage.getItem(marker)==='done')return;
+ const edits=getDefaultInstructorEdits();
+ ['prashant-patil','mahian-m','suheil-sheikh','suprit-nair'].forEach(id=>{if(edits[id])delete edits[id].weight;});
+ saveDefaultInstructorEdits(edits);localStorage.setItem(marker,'done');
+})();
+function instructorNameWithPrefix(value){const clean=String(value||'').trim().replace(/^capt\.?\s*/i,'').trim();return clean?`Capt ${clean}`:'';}
+async function hashInstructorPin(pin){
+ if(globalThis.crypto?.subtle){const bytes=new TextEncoder().encode('loadtrim-instructor-pin:'+pin);const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');}
+ return 'plain:'+pin;
+}
+async function verifyInstructorPin(pin){const saved=localStorage.getItem(INSTRUCTOR_PIN_KEY);if(!saved)return pin==='0000';return saved===await hashInstructorPin(pin)||saved==='plain:'+pin;}
+function instructorSortName(name){return String(name||'').replace(/^capt\.?\s*/i,'').trim();}
+function renderInstructorList(){
+ const root=$('instructorList');root.innerHTML='';const edits=getDefaultInstructorEdits();
+ const defaults=DEFAULT_INSTRUCTORS.map(x=>({...x,...(edits[x.id]||{}),_source:'default',_id:x.id}));
+ const personal=getPersonalInstructors().map(x=>({...x,_source:'personal',_id:x.id}));
+ const entries=[...defaults,...personal].sort((a,b)=>instructorSortName(a.name).localeCompare(instructorSortName(b.name),'en',{sensitivity:'base'}));
+ if(!entries.length){const empty=document.createElement('div');empty.className='instructor-empty';empty.textContent='No instructors have been added yet.';root.appendChild(empty);return;}
+ entries.forEach(item=>{
+  const card=document.createElement('article');card.className='instructor-item';const head=document.createElement('div');head.className='instructor-item-head';
+  const identity=document.createElement('div');const name=document.createElement('div');name.className='instructor-name';name.textContent=item.name||'Unnamed instructor';
+  identity.append(name);head.appendChild(identity);
+  const controls=document.createElement('div');controls.style.display='flex';controls.style.gap='6px';
+  const edit=document.createElement('button');edit.className='instructor-icon-btn';edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>showInstructorForm(item));controls.append(edit);
+  if(item._source==='personal'){const del=document.createElement('button');del.className='instructor-icon-btn';del.type='button';del.textContent='Delete';del.addEventListener('click',()=>{if(confirm('Delete this personal instructor entry?')){savePersonalInstructors(getPersonalInstructors().filter(x=>x.id!==item.id));renderInstructorList();}});controls.append(del);}
+  head.appendChild(controls);const details=document.createElement('div');details.className='instructor-details';
+  [['Licence number',item.licence||'—'],['Weight',item.weight!==undefined&&item.weight!==''?`${item.weight} kg`:'—']].forEach(([label,value])=>{const cell=document.createElement('div');const l=document.createElement('span');l.className='instructor-detail-label';l.textContent=label;const v=document.createElement('span');v.className='instructor-detail-value';v.textContent=value;cell.append(l,v);details.appendChild(cell);});
+  card.append(head,details);root.appendChild(card);
+ });
+}
+function showInstructorForm(item=null){
+ instructorEditId=item?(item._source==='personal'?(item.id||null):(item._id||null)):null;instructorEditSource=item?._source||null;
+ $('instructorFormTitle').textContent=item?'Edit Instructor':'Add Instructor';$('instructorNameInput').value=item?.name||'';$('instructorLicenceInput').value=item?.licence||'';$('instructorWeightInput').value=item?.weight??'';
+ $('instructorFormNote').textContent=item?._source==='default'?'Your correction is saved only on this device. The original bundled default entry remains unchanged.':'Personal entries are stored only on this device. The Capt prefix is added automatically.';
+ $('instructorForm').hidden=false;$('instructorNameInput').focus();
+}
+function hideInstructorForm(){$('instructorForm').hidden=true;instructorEditId=null;instructorEditSource=null;}
+function openInstructorDirectory(){renderInstructorList();hideInstructorForm();$('instructorOverlay').classList.add('open');$('instructorOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';if(!instructorHistoryActive){history.pushState({loadTrimInstructor:true},'','#instructors');instructorHistoryActive=true;}}
+function closeInstructorDirectory(fromPop=false){
+ if(!$('instructorOverlay').classList.contains('open'))return;$('instructorOverlay').classList.remove('open');$('instructorOverlay').setAttribute('aria-hidden','true');document.body.style.overflow='';hideInstructorForm();closePinChange();
+ if(instructorHistoryActive){instructorHistoryActive=false;if(!fromPop&&location.hash==='#instructors')history.back();}calcInput='0';calcPrevious='';calcStarted=false;calcRender();
+}
+$('instructorClose').addEventListener('click',()=>closeInstructorDirectory());$('addInstructorBtn').addEventListener('click',()=>showInstructorForm());$('cancelInstructorBtn').addEventListener('click',hideInstructorForm);
+$('saveInstructorBtn').addEventListener('click',()=>{
+ const name=instructorNameWithPrefix($('instructorNameInput').value),licence=$('instructorLicenceInput').value.trim(),weightText=$('instructorWeightInput').value.trim(),weight=weightText===''?'':Number(weightText);
+ if(!name){alert('Enter an instructor name.');return;}if(weightText!==''&&(!Number.isFinite(weight)||weight<=0||weight>300)){alert('Enter a valid weight in kg (maximum 300 kg).');return;}
+ if(instructorEditSource==='default'){const edits=getDefaultInstructorEdits();edits[instructorEditId]={name,licence,weight};saveDefaultInstructorEdits(edits);}
+ else{if(!licence||weightText===''){alert('Enter a licence number and a valid weight in kg.');return;}const items=getPersonalInstructors();if(instructorEditId){const index=items.findIndex(x=>x.id===instructorEditId);if(index>=0)items[index]={...items[index],name,licence,weight};}else items.push({id:globalThis.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2),name,licence,weight});savePersonalInstructors(items);}
+ hideInstructorForm();renderInstructorList();
+});
+$('changeInstructorPinBtn').addEventListener('click',()=>{$('instructorPinError').textContent='';$('instructorCurrentPin').value='';$('instructorNewPin').value='';$('instructorConfirmPin').value='';$('instructorPinOverlay').classList.add('open');$('instructorPinOverlay').setAttribute('aria-hidden','false');});
+function closePinChange(){$('instructorPinOverlay').classList.remove('open');$('instructorPinOverlay').setAttribute('aria-hidden','true');}
+$('cancelPinChangeBtn').addEventListener('click',closePinChange);
+$('savePinChangeBtn').addEventListener('click',async()=>{const current=$('instructorCurrentPin').value,next=$('instructorNewPin').value,confirmPin=$('instructorConfirmPin').value;if(!/^\d{4}$/.test(current)||!/^\d{4}$/.test(next)){$('instructorPinError').textContent='All PINs must contain exactly four digits.';return;}if(!await verifyInstructorPin(current)){$('instructorPinError').textContent='Current PIN is incorrect.';return;}if(next!==confirmPin){$('instructorPinError').textContent='New PINs do not match.';return;}localStorage.setItem(INSTRUCTOR_PIN_KEY,await hashInstructorPin(next));closePinChange();alert('Secret PIN updated on this device.');});
+window.addEventListener('popstate',()=>{if($('instructorOverlay').classList.contains('open'))closeInstructorDirectory(true);});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&$('instructorOverlay').classList.contains('open'))closeInstructorDirectory();});
 calculate();
 switchTab('weight');
 
@@ -834,14 +1000,31 @@ async function checkForAppUpdate() {
     const pending = localStorage.getItem("loadTrimPendingVersion");
     currentAppVersion = latest;
     $('appVersion').textContent = `v${latest}`;
-    // Show once after a successful update. This also supports the older updater,
-    // which stored the new version before reloading and therefore has no pending flag.
+    // Maintenance releases update quietly without opening the What's New popup.
+    if (data.silentUpdate === true) {
+      if (installed && installed !== latest) {
+        if (pending === latest) {
+          localStorage.setItem("loadTrimInstalledVersion", latest);
+          localStorage.setItem("loadTrimChangelogSeenVersion", latest);
+          localStorage.removeItem("loadTrimPendingVersion");
+        } else {
+          $("updateBanner").style.display = "block";
+        }
+      } else if (!installed) {
+        localStorage.setItem("loadTrimInstalledVersion", latest);
+        localStorage.setItem("loadTrimChangelogSeenVersion", latest);
+      } else {
+        localStorage.setItem("loadTrimChangelogSeenVersion", latest);
+        localStorage.removeItem("loadTrimPendingVersion");
+      }
+      return;
+    }
+    // Show once after a successful normal version update.
     if (installed && (pending === latest || installed === latest) && seen !== latest) {
       showWhatsNew(data);
     } else if (installed && installed !== latest) {
       $("updateBanner").style.display = "block";
     } else if (!installed) {
-      // First installation: record version without showing an update announcement.
       localStorage.setItem("loadTrimInstalledVersion", latest);
     }
   } catch (e) {}
