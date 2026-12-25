@@ -174,50 +174,38 @@ main{display:block;padding-bottom:88px}
 @media(max-width:380px){.bottom-nav{height:54px;width:min(300px,100%)}.nav-tab svg{width:28px;height:28px}.app-header{padding:17px 14px 10px}.app-version{font-size:10px;padding:3px 7px}.feedback-action{min-height:34px;padding:6px 9px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.nav-highlight,.nav-tab,.nav-tab svg{transition:none}}
  
-/* Horizontal screen transitions: header and floating navigation stay in place */
-main{position:relative;overflow:hidden}
-.tab-panel{transition:transform 350ms cubic-bezier(.22,.75,.25,1),opacity 280ms ease}
-.tab-panel.tab-enter{display:block!important;position:relative;transform:translateX(var(--slide-from, 32px));opacity:0}
-.tab-panel.tab-current{display:block!important;position:relative;transform:translateX(0);opacity:1}
-.tab-panel.tab-exit{display:block!important;position:absolute;inset:0 auto auto 0;width:100%;transform:translateX(var(--slide-to, -32px));opacity:0;pointer-events:none}
+/* Unified tab stage: button navigation and finger swipes use the same panel geometry. */
+main{position:relative;overflow:hidden;overflow-anchor:none}
+.tab-stage{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;width:100%;min-width:0;min-height:max(420px,calc(100vh - 170px));min-height:max(420px,calc(100svh - 170px));overflow:hidden;touch-action:pan-y}
+.tab-panel{grid-area:1/1;min-width:0;width:100%;max-width:100%;transform:translate3d(0,0,0);opacity:1;transition:transform 350ms cubic-bezier(.22,.75,.25,1),opacity 350ms cubic-bezier(.22,.75,.25,1);will-change:transform}
+.tab-panel[hidden]{display:none!important}
+.tab-panel.tab-moving{pointer-events:none}
+.tab-panel.tab-dragging{transition:none!important;will-change:transform,opacity}
 @media(prefers-reduced-motion:reduce){.tab-panel{transition:none}}
 
 
 
-/* Private instructor directory */
-.instructor-overlay{position:fixed;inset:0;z-index:5000;display:none;background:#0b1420;color:var(--text);overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 15px calc(24px + env(safe-area-inset-bottom))}
-.instructor-overlay.open{display:block;animation:calcSlide .18s ease-out}
-.instructor-shell{width:min(100%,620px);margin:0 auto}
-.instructor-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
-.instructor-top h2{font-size:20px;margin:0;color:var(--text)}
-.instructor-subtitle{font-size:12px;color:var(--muted);margin-top:5px}
-.instructor-actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
-.instructor-action{border:1px solid #36516a;background:#172b40;color:var(--text);border-radius:12px;padding:11px 13px;font-weight:700;cursor:pointer}
-.instructor-action.primary{background:var(--accent);border-color:var(--accent);color:#09231f}
-.instructor-list{display:grid;gap:10px}
-.instructor-item{background:#132235;border:1px solid #2b4057;border-radius:15px;padding:14px}
-.instructor-item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
-.instructor-name{font-weight:800;font-size:15px;overflow-wrap:anywhere}
-.instructor-source{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-top:3px}
-.instructor-details{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.instructor-detail-label{display:block;color:var(--muted);font-size:10px;margin-bottom:3px}
-.instructor-detail-value{font-size:13px;font-weight:650;overflow-wrap:anywhere}
-.instructor-empty{border:1px dashed #40566c;border-radius:14px;padding:20px;text-align:center;color:var(--muted);font-size:13px}
-.instructor-form{background:#132235;border:1px solid #2b4057;border-radius:16px;padding:15px;margin-top:16px}
-.instructor-form h3{font-size:15px;margin:0 0 13px}
-.instructor-field{display:grid;gap:6px;margin-bottom:11px}
-.instructor-field label{font-size:12px;color:#b8c8d8}
-.instructor-field input{width:100%;box-sizing:border-box;background:#0b1725;color:var(--text);border:1px solid #354b63;border-radius:10px;padding:12px;font:inherit}
-.instructor-form-buttons{display:flex;gap:9px}
-.instructor-form-buttons button{flex:1}
-.instructor-small{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
-.instructor-icon-btn{border:1px solid #40566c;background:#1a2d42;color:#d5e2ef;border-radius:9px;padding:7px 9px;font-size:12px;cursor:pointer}
-.instructor-lock-overlay{position:fixed;inset:0;z-index:5100;display:none;align-items:center;justify-content:center;background:#020810c9;padding:18px}
-.instructor-lock-overlay.open{display:flex}
-.instructor-lock-card{width:min(100%,390px);background:#132235;border:1px solid #3a526b;border-radius:20px;padding:18px;box-shadow:0 18px 60px #0009}
-.instructor-lock-card h3{margin:0 0 14px;font-size:17px}
-.instructor-lock-card input{width:100%;box-sizing:border-box;background:#0b1725;color:var(--text);border:1px solid #354b63;border-radius:10px;padding:12px;font:inherit;margin:7px 0 12px}
-.instructor-lock-error{min-height:17px;color:#ff9a9a;font-size:12px;margin:-5px 0 8px}
+/* Expanded local weather and nearby airport METARs */
+.weather-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:16px;font-weight:800;letter-spacing:.01em;color:var(--text)}
+.weather-section-sub{font-size:11px;color:var(--muted);font-weight:500}
+.weather-details-card,.metar-card{margin-top:13px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 8px 22px #0002}
+.weather-details-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.weather-detail{min-width:0;padding:11px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface,rgba(255,255,255,.035))}
+.weather-detail .k{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.045em;text-transform:uppercase;margin-bottom:5px}
+.weather-detail .v{font-size:clamp(14px,2.8vw,18px);font-weight:800;color:var(--text);line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.weather-detail .u{font-size:10px;color:var(--muted);margin-top:3px}
+.weather-model-note{font-size:10px;line-height:1.45;color:var(--muted);margin-top:11px}
+.metar-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metar-card{margin:0;padding:14px;min-width:0;background:linear-gradient(145deg,rgba(24,43,65,.98),rgba(12,29,47,.99));border-color:#355b80}
+.metar-airport-name{font-size:14px;font-weight:800;color:#eef5fc;line-height:1.25}
+.metar-airport-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px;font-size:11px;color:#a9c0d8}
+.metar-airport-meta span{padding:3px 7px;border:1px solid #355b80;border-radius:999px;background:#1b3854}
+.metar-raw{display:block;margin-top:11px;padding:10px;border-radius:10px;background:#071522;border:1px solid #29445d;color:#e4f2ff;font:600 12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap;min-height:58px}
+.metar-observed{font-size:10px;color:#91a8bf;margin-top:8px}
+.metar-status{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.4}
+.metar-loading{color:#a9d9ff}
+@media(max-width:520px){.weather-details-card{padding:13px}.weather-details-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.weather-detail{padding:10px 9px}.metar-list{grid-template-columns:1fr}.metar-card{padding:13px}}
+
 </style>
 </head>
 <body>
@@ -231,7 +219,7 @@ main{position:relative;overflow:hidden}
   <div class="header-top">
     <div class="brand-row">
       <h1>Load <span style="color:var(--accent)">&amp;</span> Trim</h1>
-      <span class="app-version" id="appVersion">v1.1.12</span>
+      <span class="app-version" id="appVersion">v1.1.13</span>
     </div>
     <a class="feedback-action" href="https://docs.google.com/forms/d/e/1FAIpQLSd91IQ5RaVqidlUK_JyI3nb1BdxonXXi3t2sBGOKtOsW5OLMA/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" aria-label="Send feedback">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.2-3A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8.5 11.5h7M8.5 14.5h4.5"/></svg>
@@ -240,6 +228,7 @@ main{position:relative;overflow:hidden}
   </div>
 </header>
 <main>
+  <div class="tab-stage" id="tabStage">
   <section class="tab-panel" id="weatherPanel" data-panel="weather" hidden>
     <section class="weather-card" aria-label="Local weather and wind observation">
   <div class="weather-top">
@@ -254,7 +243,7 @@ main{position:relative;overflow:hidden}
     </div>
     <div class="weather-block">
       <div class="weather-qnh-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><path d="M20 7v3M33 20h-3M20 33v-3M7 20h3M20 20l8-8"/><circle cx="20" cy="20" r="1.7"/></svg></div>
-      <div><div class="weather-label">QNH*</div><div class="weather-reading" id="weatherQnh">— inHg</div></div>
+      <div><div class="weather-label">MSL Pressure*</div><div class="weather-reading" id="weatherQnh">— hPa</div></div>
     </div>
     <div class="weather-block">
       <div class="weather-wind-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 5v30M8 7h25l-5 12H8z"/><path d="M13 9l5 8m2-8 5 8m2-8 2 5"/></svg></div>
@@ -266,10 +255,39 @@ main{position:relative;overflow:hidden}
     <span class="sun-time-divider"></span>
     <div class="sun-time"><svg class="sunset-icon" viewBox="0 0 28 24"><path d="M3 18h22M6 18a8 8 0 0 1 16 0M14 2v4M4 8l3 3m14-3-3 3"/></svg><span>Sunset <strong id="weatherSunset">—:—</strong></span></div>
   </div>
-  <div class="weather-footnote">*QNH is estimated from model sea-level pressure, not an official METAR/ATIS altimeter setting. Verify actual QNH and wind from approved aviation weather sources before flight.</div>
+  <div class="weather-footnote">*Sea-level pressure from a weather model — not an official airport QNH or ATIS observation. Local conditions are model estimates, not a METAR.</div>
   <div class="weather-loading" id="weatherMessage" aria-live="polite">Waiting for location permission…</div>
   <button id="weatherEnable" class="weather-enable" type="button">Enable location &amp; get weather</button>
 </section>
+    <section class="weather-details-card" aria-label="Detailed local weather">
+      <div class="weather-section-heading"><span>Weather Details</span><span class="weather-section-sub" id="weatherDetailTime">Awaiting update</span></div>
+      <div class="weather-details-grid">
+        <div class="weather-detail"><div class="k">Wind Direction</div><div class="v" id="detailWindDir">—°</div></div>
+        <div class="weather-detail"><div class="k">Wind Speed</div><div class="v" id="detailWindSpeed">— KTS</div></div>
+        <div class="weather-detail"><div class="k">Wind Gust</div><div class="v" id="detailWindGust">— KTS</div></div>
+        <div class="weather-detail"><div class="k">Visibility</div><div class="v" id="detailVisibility">— m</div></div>
+        <div class="weather-detail"><div class="k">Temperature</div><div class="v" id="detailTemperature">—°C</div></div>
+        <div class="weather-detail"><div class="k">Dew Point</div><div class="v" id="detailDewpoint">—°C</div></div>
+        <div class="weather-detail"><div class="k">Relative Humidity</div><div class="v" id="detailHumidity">—%</div></div>
+        <div class="weather-detail"><div class="k">MSL Pressure</div><div class="v" id="detailPressure">— hPa</div></div>
+        <div class="weather-detail"><div class="k">Surface Pressure</div><div class="v" id="detailSurfacePressure">— hPa</div></div>
+        <div class="weather-detail"><div class="k">Low Cloud</div><div class="v" id="detailCloudLow">—%</div></div>
+        <div class="weather-detail"><div class="k">Mid Cloud</div><div class="v" id="detailCloudMid">—%</div></div>
+        <div class="weather-detail"><div class="k">High Cloud</div><div class="v" id="detailCloudHigh">—%</div></div>
+        <div class="weather-detail"><div class="k">Total Cloud</div><div class="v" id="detailCloudTotal">—%</div></div>
+        <div class="weather-detail"><div class="k">Precipitation</div><div class="v" id="detailPrecip">— mm</div></div>
+        <div class="weather-detail"><div class="k">Rain</div><div class="v" id="detailRain">— mm</div></div>
+      </div>
+      <div class="weather-model-note">Source: Open-Meteo forecast model. Visibility, cloud amounts, pressure and other values are estimates for your GPS position; they are not certified aerodrome observations and must not replace official aviation weather reports.</div>
+    </section>
+    <section class="weather-details-card" aria-label="Two nearest airports with METAR">
+      <div class="weather-section-heading"><span>Nearby Airport METAR</span><span class="weather-section-sub">Nearest 2 reporting airports</span></div>
+      <div class="metar-list" id="nearbyMetarList">
+        <article class="metar-card"><div class="metar-airport-name">Airport 1</div><div class="metar-status">Waiting for GPS location…</div></article>
+        <article class="metar-card"><div class="metar-airport-name">Airport 2</div><div class="metar-status">Waiting for GPS location…</div></article>
+      </div>
+      <div class="weather-model-note">Source: NOAA NWS OPMET via Datamask Aviation. For informational use only; verify current reports through authorised aviation meteorological sources before flight.</div>
+    </section>
   </section>
   <section class="tab-panel" id="weightPanel" data-panel="weight">
     <div class="weight-layout">
@@ -333,6 +351,7 @@ main{position:relative;overflow:hidden}
     </div>
     </section>
   </section>
+  </div>
 </main>
 <div class="bottom-nav-wrap">
   <nav class="bottom-nav" role="tablist" aria-label="Main navigation">
@@ -363,39 +382,6 @@ main{position:relative;overflow:hidden}
   </nav>
 </div>
 
-<section class="instructor-overlay" id="instructorOverlay" aria-hidden="true">
-  <div class="instructor-shell">
-    <div class="instructor-top">
-      <div><h2>Instructor Directory</h2><div class="instructor-subtitle">Instructor details for weight &amp; balance calculations</div></div>
-      <button class="calc-close" id="instructorClose" type="button" aria-label="Close instructor directory">×</button>
-    </div>
-    <div class="instructor-actions">
-      <button class="instructor-action primary" id="addInstructorBtn" type="button">＋ Add Instructor</button>
-      <button class="instructor-action" id="changeInstructorPinBtn" type="button">♧ Change Secret PIN</button>
-    </div>
-    <div class="instructor-list" id="instructorList"></div>
-    <section class="instructor-form" id="instructorForm" hidden>
-      <h3 id="instructorFormTitle">Add Instructor</h3>
-      <div class="instructor-field"><label for="instructorNameInput">Instructor name</label><input id="instructorNameInput" maxlength="80" autocomplete="name" placeholder="Enter full name"></div>
-      <div class="instructor-field"><label for="instructorLicenceInput">Licence number</label><input id="instructorLicenceInput" maxlength="60" placeholder="Enter licence number"></div>
-      <div class="instructor-field"><label for="instructorWeightInput">Weight (kg)</label><input id="instructorWeightInput" type="number" min="0" max="300" step="0.1" inputmode="decimal" placeholder="Enter weight"></div>
-      <div class="instructor-form-buttons"><button class="instructor-action" id="cancelInstructorBtn" type="button">Cancel</button><button class="instructor-action primary" id="saveInstructorBtn" type="button">Save Instructor</button></div>
-      <div class="instructor-small" id="instructorFormNote">Personal entries are stored only on this device. Default instructor corrections are saved only on this device.</div>
-    </section>
-    <p class="instructor-small">This PIN is a convenience lock, not strong security. Instructor information is stored locally on this device.</p>
-  </div>
-</section>
-<div class="instructor-lock-overlay" id="instructorPinOverlay" aria-hidden="true">
-  <section class="instructor-lock-card" role="dialog" aria-modal="true" aria-labelledby="instructorPinTitle">
-    <h3 id="instructorPinTitle">Change Secret PIN</h3>
-    <label for="instructorCurrentPin">Current PIN</label><input id="instructorCurrentPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="current-password" placeholder="4-digit PIN">
-    <label for="instructorNewPin">New PIN</label><input id="instructorNewPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" placeholder="Enter new 4-digit PIN">
-    <label for="instructorConfirmPin">Confirm new PIN</label><input id="instructorConfirmPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" placeholder="Re-enter new PIN">
-    <div class="instructor-lock-error" id="instructorPinError" aria-live="polite"></div>
-    <div class="instructor-form-buttons"><button class="instructor-action" id="cancelPinChangeBtn" type="button">Cancel</button><button class="instructor-action primary" id="savePinChangeBtn" type="button">Save PIN</button></div>
-  </section>
-</div>
-
 <div class="calc-overlay" id="calculatorOverlay" aria-hidden="true">
   <section class="calc-sheet" role="dialog" aria-modal="true" aria-labelledby="calculatorTitle">
     <div class="calc-head">
@@ -422,7 +408,7 @@ main{position:relative;overflow:hidden}
 
 <div class="whatsnew-overlay" id="whatsNewOverlay" aria-hidden="true">
   <section class="whatsnew-sheet" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
-    <div class="whatsnew-version" id="whatsNewVersion">Version 1.1.13</div>
+    <div class="whatsnew-version" id="whatsNewVersion">Version 1.1.12</div>
     <h2 class="whatsnew-title" id="whatsNewTitle">What’s New</h2>
     <ul class="whatsnew-list" id="whatsNewList"></ul>
     <div class="whatsnew-divider"></div>
@@ -628,72 +614,101 @@ let activeTabIndex=1;
 let tabTransitionTimer=null;
 function initializeTabState(){
   const tabs=['weather','weight','fuel'];
-  activeTabIndex=1; // Weight & Moment is the default landing tab.
+  const savedTab=localStorage.getItem('loadTrimActiveTab');
+  const savedIndex=tabs.indexOf(savedTab);
+  activeTabIndex=savedIndex>=0 && !(savedTab==='fuel' && !!AIRCRAFT[aircraft.value].multi) ? savedIndex : 1; // First launch defaults to Weight & Moment.
   tabs.forEach((tab,index)=>{
     const panel=$(tab+'Panel');
     const button=$('nav'+tab.charAt(0).toUpperCase()+tab.slice(1));
     const selected=index===activeTabIndex;
     panel.hidden=!selected;
-    panel.classList.remove('tab-enter','tab-exit');
+    panel.classList.remove('tab-enter','tab-exit','tab-moving','tab-dragging');
     panel.classList.toggle('tab-current',selected);
+    panel.style.removeProperty('transform');panel.style.removeProperty('opacity');panel.style.removeProperty('transition');
     panel.style.removeProperty('display');
     button.setAttribute('aria-selected',String(selected));
   });
   $('navHighlight').style.transform='translateX(100%)';
 }
-function switchTab(name){
-  const tabs=['weather','weight','fuel'];
-  if(name==='fuel'&&!!AIRCRAFT[aircraft.value].multi) return;
-  const index=tabs.indexOf(name);if(index<0)return;
-  if(index===activeTabIndex)return;
-  const currentName=tabs[activeTabIndex];
-  const currentPanel=$(currentName+'Panel');
-  const nextPanel=$(name+'Panel');
-  const direction=index>activeTabIndex?-1:1;
-  if(tabTransitionTimer){clearTimeout(tabTransitionTimer);tabTransitionTimer=null;}
-
-  // Make the incoming panel explicitly renderable before starting the first transition.
-  document.querySelectorAll('.tab-panel').forEach(panel=>{
-    panel.classList.remove('tab-enter','tab-current','tab-exit');
-    if(panel!==currentPanel&&panel!==nextPanel){panel.hidden=true;panel.style.removeProperty('display');}
-  });
-  currentPanel.hidden=false;
-  nextPanel.hidden=false;
-  currentPanel.style.display='block';
-  nextPanel.style.display='block';
-  nextPanel.style.setProperty('--slide-from',`${direction*42}px`);
-  currentPanel.style.setProperty('--slide-to',`${-direction*42}px`);
-  nextPanel.classList.add('tab-enter');
-  currentPanel.classList.add('tab-current');
-  // Commit the starting position before applying the animated destination.
-  void nextPanel.offsetWidth;
-  requestAnimationFrame(()=>{
-    nextPanel.classList.remove('tab-enter');
-    nextPanel.classList.add('tab-current');
-    currentPanel.classList.remove('tab-current');
-    currentPanel.classList.add('tab-exit');
-  });
-  tabs.forEach(tab=>{
-    const button=$('nav'+tab.charAt(0).toUpperCase()+tab.slice(1));
-    button.setAttribute('aria-selected',String(tab===name));
-  });
+function tabPanelAt(index){return $(['weather','weight','fuel'][index]+'Panel');}
+function tabNameAt(index){return ['weather','weight','fuel'][index];}
+function setTabSelection(index){
+  document.querySelectorAll('.nav-tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tabNameAt(index))));
   $('navHighlight').style.transform=`translateX(${index*100}%)`;
   activeTabIndex=index;
-  if(name==='fuel')fcSyncFromFlight();
-  window.scrollTo({top:0,behavior:'smooth'});
+  localStorage.setItem('loadTrimActiveTab',tabNameAt(index));
+  if(tabNameAt(index)==='fuel')fcSyncFromFlight();
+}
+function finishTabTransition(fromIndex,toIndex,commit){
+  const from=tabPanelAt(fromIndex),to=tabPanelAt(toIndex);
+  if(tabTransitionTimer){clearTimeout(tabTransitionTimer);tabTransitionTimer=null;}
+  const width=Math.max(1,$('tabStage').clientWidth);
+  const direction=toIndex>fromIndex?1:-1;
+  from.classList.remove('tab-dragging');to.classList.remove('tab-dragging');
+  from.classList.add('tab-moving');to.classList.add('tab-moving');
+  from.style.transition='';to.style.transition='';
+  if(commit){
+    from.style.transform=`translate3d(${-direction*width}px,0,0)`;from.style.opacity='0';
+    to.style.transform='translate3d(0,0,0)';to.style.opacity='1';
+    setTabSelection(toIndex);window.scrollTo(0,0);
+  }else{
+    from.style.transform='translate3d(0,0,0)';from.style.opacity='1';
+    to.style.transform=`translate3d(${direction*width}px,0,0)`;to.style.opacity='0';
+  }
   tabTransitionTimer=setTimeout(()=>{
-    currentPanel.hidden=true;
-    currentPanel.classList.remove('tab-enter','tab-current','tab-exit');
-    currentPanel.style.removeProperty('display');
-    nextPanel.classList.remove('tab-enter','tab-exit');
-    nextPanel.classList.add('tab-current');
-    nextPanel.style.removeProperty('display');
-    currentPanel.style.removeProperty('--slide-to');
-    nextPanel.style.removeProperty('--slide-from');
+    from.hidden=true;from.classList.remove('tab-moving','tab-current');
+    from.style.removeProperty('transform');from.style.removeProperty('opacity');from.style.removeProperty('transition');
+    to.hidden=!commit;to.classList.remove('tab-moving','tab-dragging');
+    to.classList.toggle('tab-current',commit);
+    to.style.removeProperty('transform');to.style.removeProperty('opacity');to.style.removeProperty('transition');
     tabTransitionTimer=null;
-  },440);
+  },370);
+}
+function switchTab(name){
+  const index=['weather','weight','fuel'].indexOf(name);
+  if(index<0||(name==='fuel'&&!!AIRCRAFT[aircraft.value].multi)||index===activeTabIndex||tabTransitionTimer)return;
+  const fromIndex=activeTabIndex,from=tabPanelAt(fromIndex),to=tabPanelAt(index);
+  if(name==='weight')calculate(); // Refresh the breakdown synchronously before revealing the panel.
+  const direction=index>fromIndex?1:-1,width=Math.max(1,$('tabStage').clientWidth);
+  to.hidden=false;to.classList.remove('tab-moving','tab-dragging');
+  to.style.transform=`translate3d(${direction*width}px,0,0)`;to.style.opacity='0';
+  from.hidden=false;from.style.transform='translate3d(0,0,0)';from.style.opacity='1';
+  void to.offsetWidth;
+  finishTabTransition(fromIndex,index,true);
 }
 document.querySelectorAll('.nav-tab').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.tab)));
+// Finger-following drag and button taps share the same grid stage and settle animation.
+let tabDrag=null;
+const tabNames=['weather','weight','fuel'];
+function adjacentTab(from,step){let i=from+step;while(i>=0&&i<tabNames.length&&tabNames[i]==='fuel'&&!!AIRCRAFT[aircraft.value].multi)i+=step;return i>=0&&i<tabNames.length?i:-1;}
+const tabStage=$('tabStage');
+tabStage.addEventListener('touchstart',event=>{
+ const t=event.touches&&event.touches[0];if(!t||tabTransitionTimer)return;
+ if(event.target.closest('button,input,select,textarea,a,[role=dialog],.time-overlay,.calculator-overlay,.bottom-nav'))return;
+ tabDrag={startX:t.clientX,startY:t.clientY,lastX:t.clientX,lastTime:performance.now(),dx:0,axis:null,fromIndex:activeTabIndex,nextIndex:-1,current:tabPanelAt(activeTabIndex),next:null};
+},{passive:true});
+tabStage.addEventListener('touchmove',event=>{
+ if(!tabDrag)return;const t=event.touches&&event.touches[0];if(!t)return;const d=tabDrag,dx=t.clientX-d.startX,dy=t.clientY-d.startY;
+ if(!d.axis&&Math.max(Math.abs(dx),Math.abs(dy))>8)d.axis=Math.abs(dx)>Math.abs(dy)*1.15?'x':'y';
+ if(d.axis!=='x'){if(d.axis==='y')tabDrag=null;return;}
+ event.preventDefault();d.dx=dx;const now=performance.now();d.velocityX=(t.clientX-d.lastX)/Math.max(1,now-d.lastTime);d.lastX=t.clientX;d.lastTime=now;
+ const step=dx<0?1:-1;d.nextIndex=adjacentTab(d.fromIndex,step);const width=Math.max(1,tabStage.clientWidth);
+ d.current.classList.add('tab-dragging');d.current.classList.add('tab-moving');
+ if(d.nextIndex<0){d.current.style.transform=`translate3d(${dx*.22}px,0,0)`;return;}
+ const candidate=tabPanelAt(d.nextIndex);
+ if(d.next!==candidate){if(d.next){d.next.hidden=true;d.next.classList.remove('tab-dragging','tab-moving');d.next.style.removeProperty('transform');d.next.style.removeProperty('opacity');}d.next=candidate;if(tabNames[d.nextIndex]==='weight')calculate();d.next.hidden=false;d.next.classList.add('tab-dragging','tab-moving');d.next.style.transform=`translate3d(${step*width}px,0,0)`;d.next.style.opacity='0';}
+ d.current.style.transform=`translate3d(${dx}px,0,0)`;d.current.style.opacity=String(1-Math.min(.25,Math.abs(dx)/width*.25));
+ d.next.style.transform=`translate3d(${dx+step*width}px,0,0)`;d.next.style.opacity=String(Math.min(1,Math.abs(dx)/width));
+},{passive:false});
+function endTabDrag(cancelled=false){
+ if(!tabDrag)return;const d=tabDrag;tabDrag=null;if(d.axis!=='x')return;
+ if(d.nextIndex<0||!d.next){d.current.classList.remove('tab-dragging','tab-moving');d.current.style.removeProperty('transform');d.current.style.removeProperty('opacity');return;}
+ const width=Math.max(1,tabStage.clientWidth),distance=Math.abs(d.dx),velocity=Math.abs(d.velocityX||0);
+ const commit=!cancelled&&(distance>width*.22||(velocity>.45&&distance>24));
+ finishTabTransition(d.fromIndex,d.nextIndex,commit);
+}
+tabStage.addEventListener('touchend',()=>endTabDrag(false),{passive:true});
+tabStage.addEventListener('touchcancel',()=>endTabDrag(true),{passive:true});
 syncFuelConsumptionButton();
 initializeTabState();
 timeOverlay.addEventListener('click',e=>{if(e.target===timeOverlay)closeTimePicker();});
@@ -702,7 +717,7 @@ $('fcTimeDisplay').textContent=fcFormatTime();fcCalculate();
 $("resetBtn").addEventListener("click",()=>{$("fuel").value="";$("pilot").value="";$("copilot").value="";fcManualFuel=false;fcHours=0;fcMinutes=0;$("fcTimeDisplay").textContent=fcFormatTime();fcSyncFromFlight(true);$("status").textContent="Inputs reset.";calculate()});
 // Calculator popup controls and arithmetic engine.
 const calcOverlay=$('calculatorOverlay');
-let calcInput='0', calcPrevious='', calcStarted=false;
+let calcInput='0', calcPrevious='';
 function calcRender(){ $('calcValue').textContent=calcInput; $('calcExpression').textContent=calcPrevious; }
 function calcOpen(){ calcOverlay.classList.add('open'); calcOverlay.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; calcRender(); }
 function calcClose(){ calcOverlay.classList.remove('open'); calcOverlay.setAttribute('aria-hidden','true'); document.body.style.overflow=''; $('calculatorBtn').focus(); }
@@ -710,15 +725,14 @@ function calcAppend(v){
  if(v==='.' ){
   const part=calcInput.split(/[+\-*/]/).pop(); if(part.includes('.')) return;
   if(/[+\-*/]$/.test(calcInput)) calcInput+='0';
-  calcInput+='.'; calcStarted=true; return;
+  calcInput+='.'; return;
  }
  if(/[+\-*/]/.test(v)){
   if(calcInput==='0' && v!=='-') return;
   if(/[+\-*/]$/.test(calcInput)) calcInput=calcInput.slice(0,-1)+v; else calcInput+=v;
-  calcStarted=true; return;
+  return;
  }
- if(!calcStarted && calcInput==='0') calcInput=v; else calcInput+=v;
- calcStarted=true;
+ if(calcInput==='0') calcInput=v; else calcInput+=v;
 }
 function calcEvaluate(expr){
  const tokens=expr.match(/(?:\d+\.?\d*|\.\d+)|[+\-*/]/g);
@@ -735,7 +749,7 @@ calcOverlay.addEventListener('click',e=>{if(e.target===calcOverlay)calcClose()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&calcOverlay.classList.contains('open'))calcClose()});
 $('calcKeys').addEventListener('click',e=>{
  const btn=e.target.closest('button[data-key]'); if(!btn)return; const key=btn.dataset.key;
- if(key==='clear'){calcInput='0';calcPrevious='';calcStarted=false;}
+ if(key==='clear'){calcInput='0';calcPrevious='';}
  else if(key==='backspace'){calcInput=calcInput.length>1?calcInput.slice(0,-1):'0';}
  else if(key==='percent'){
   const m=calcInput.match(/(\d+\.?\d*|\.\d+)$/); if(m)calcInput=calcInput.slice(0,-m[0].length)+String(Number(m[0])/100);
@@ -744,110 +758,12 @@ $('calcKeys').addEventListener('click',e=>{
   const m=calcInput.match(/(\d+\.?\d*|\.\d+)$/); if(m){const n=m[0];calcInput=calcInput.slice(0,-n.length)+(n.startsWith('-')?n.slice(1):'-'+n)} else if(calcInput==='0')calcInput='-0';
  }
  else if(key==='equals'){
-  if(/^\d{4}$/.test(calcInput)){
-   const enteredPin=calcInput;
-   verifyInstructorPin(enteredPin).then(ok=>{
-    if(ok){calcClose();openInstructorDirectory();}
-    // Wrong four-digit codes are intentionally silent; leave the calculator unchanged.
-   });
-   return;
-  }
-  try{const result=calcEvaluate(calcInput);calcPrevious=calcInput+' =';calcInput=String(Number(result.toPrecision(12)));calcStarted=true;}catch(err){calcPrevious=err.message;calcInput='0';}
+  try{const result=calcEvaluate(calcInput);calcPrevious=calcInput+' =';calcInput=String(Number(result.toPrecision(12)));}catch(err){calcPrevious=err.message;calcInput='0';}
  }
  else calcAppend(key);
  calcRender();
 });
-
-// Instructor directory: bundled defaults + device-local edits/additions and PIN.
-const DEFAULT_INSTRUCTORS = Object.freeze([
- {id:'atharva',name:'Capt Atharva',licence:'C',weight:85},
- {id:'chirag-doiphode',name:'Capt Chirag Doiphode',licence:'C',weight:85},
- {id:'gurunam-singh',name:'Capt Gurunam Singh',licence:'C16805',weight:90},
- {id:'madhavraj-singh',name:'Capt Madhavraj Singh',licence:'C',weight:''},
- {id:'mahian-m',name:'Capt Mahian M',licence:'C20771',weight:90},
- {id:'mahipal-singh',name:'Capt Mahipal Singh',licence:'C-163',weight:90},
- {id:'nagasatya-j',name:'Capt Nagasatya J',licence:'C 22805',weight:85},
- {id:'prashant-patil',name:'Capt Prashant Patil',licence:'C-16394',weight:92},
- {id:'pratyay-acharya',name:'Capt Pratyay Acharya',licence:'C23333',weight:85},
- {id:'samaira-h',name:'Capt Samaira H',licence:'C',weight:85},
- {id:'sana-patil',name:'Capt Sana Patil',licence:'C',weight:''},
- {id:'samuelson-r',name:'Capt Samuelson R',licence:'C-',weight:85},
- {id:'suheil-sheikh',name:'Capt Suheil Sheikh',licence:'C21199',weight:90},
- {id:'suprit-nair',name:'Capt Suprit Nair',licence:'C',weight:90},
- {id:'tejas',name:'Capt Tejas',licence:'C',weight:''},
- {id:'vartika-saxena',name:'Capt Vartika Saxena',licence:'C',weight:''},
- {id:'vedang-lambe',name:'Capt Vedang Lambe',licence:'C22400',weight:85},
- {id:'vijit-verma',name:'Capt Vijit Verma',licence:'C',weight:85}
-]);
-const INSTRUCTOR_PIN_KEY='loadTrimInstructorPinV1';
-const INSTRUCTOR_PERSONAL_KEY='loadTrimPersonalInstructorsV1';
-const INSTRUCTOR_DEFAULT_EDITS_KEY='loadTrimDefaultInstructorEditsV1';
-let instructorEditId=null, instructorEditSource=null, instructorHistoryActive=false;
-function getPersonalInstructors(){try{const v=JSON.parse(localStorage.getItem(INSTRUCTOR_PERSONAL_KEY)||'[]');return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[]}catch{return []}}
-function savePersonalInstructors(items){localStorage.setItem(INSTRUCTOR_PERSONAL_KEY,JSON.stringify(items));}
-function getDefaultInstructorEdits(){try{const v=JSON.parse(localStorage.getItem(INSTRUCTOR_DEFAULT_EDITS_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}}
-function saveDefaultInstructorEdits(items){localStorage.setItem(INSTRUCTOR_DEFAULT_EDITS_KEY,JSON.stringify(items));}
-// One-time maintenance migration: apply the revised bundled weights while preserving any local name/licence corrections.
-(function applyInstructorWeightMaintenance(){
- const marker='loadTrimInstructorWeightsMaintenanceV2';
- if(localStorage.getItem(marker)==='done')return;
- const edits=getDefaultInstructorEdits();
- ['prashant-patil','mahian-m','suheil-sheikh','suprit-nair'].forEach(id=>{if(edits[id])delete edits[id].weight;});
- saveDefaultInstructorEdits(edits);localStorage.setItem(marker,'done');
-})();
-function instructorNameWithPrefix(value){const clean=String(value||'').trim().replace(/^capt\.?\s*/i,'').trim();return clean?`Capt ${clean}`:'';}
-async function hashInstructorPin(pin){
- if(globalThis.crypto?.subtle){const bytes=new TextEncoder().encode('loadtrim-instructor-pin:'+pin);const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');}
- return 'plain:'+pin;
-}
-async function verifyInstructorPin(pin){const saved=localStorage.getItem(INSTRUCTOR_PIN_KEY);if(!saved)return pin==='0000';return saved===await hashInstructorPin(pin)||saved==='plain:'+pin;}
-function instructorSortName(name){return String(name||'').replace(/^capt\.?\s*/i,'').trim();}
-function renderInstructorList(){
- const root=$('instructorList');root.innerHTML='';const edits=getDefaultInstructorEdits();
- const defaults=DEFAULT_INSTRUCTORS.map(x=>({...x,...(edits[x.id]||{}),_source:'default',_id:x.id}));
- const personal=getPersonalInstructors().map(x=>({...x,_source:'personal',_id:x.id}));
- const entries=[...defaults,...personal].sort((a,b)=>instructorSortName(a.name).localeCompare(instructorSortName(b.name),'en',{sensitivity:'base'}));
- if(!entries.length){const empty=document.createElement('div');empty.className='instructor-empty';empty.textContent='No instructors have been added yet.';root.appendChild(empty);return;}
- entries.forEach(item=>{
-  const card=document.createElement('article');card.className='instructor-item';const head=document.createElement('div');head.className='instructor-item-head';
-  const identity=document.createElement('div');const name=document.createElement('div');name.className='instructor-name';name.textContent=item.name||'Unnamed instructor';
-  identity.append(name);head.appendChild(identity);
-  const controls=document.createElement('div');controls.style.display='flex';controls.style.gap='6px';
-  const edit=document.createElement('button');edit.className='instructor-icon-btn';edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>showInstructorForm(item));controls.append(edit);
-  if(item._source==='personal'){const del=document.createElement('button');del.className='instructor-icon-btn';del.type='button';del.textContent='Delete';del.addEventListener('click',()=>{if(confirm('Delete this personal instructor entry?')){savePersonalInstructors(getPersonalInstructors().filter(x=>x.id!==item.id));renderInstructorList();}});controls.append(del);}
-  head.appendChild(controls);const details=document.createElement('div');details.className='instructor-details';
-  [['Licence number',item.licence||'—'],['Weight',item.weight!==undefined&&item.weight!==''?`${item.weight} kg`:'—']].forEach(([label,value])=>{const cell=document.createElement('div');const l=document.createElement('span');l.className='instructor-detail-label';l.textContent=label;const v=document.createElement('span');v.className='instructor-detail-value';v.textContent=value;cell.append(l,v);details.appendChild(cell);});
-  card.append(head,details);root.appendChild(card);
- });
-}
-function showInstructorForm(item=null){
- instructorEditId=item?(item._source==='personal'?(item.id||null):(item._id||null)):null;instructorEditSource=item?._source||null;
- $('instructorFormTitle').textContent=item?'Edit Instructor':'Add Instructor';$('instructorNameInput').value=item?.name||'';$('instructorLicenceInput').value=item?.licence||'';$('instructorWeightInput').value=item?.weight??'';
- $('instructorFormNote').textContent=item?._source==='default'?'Your correction is saved only on this device. The original bundled default entry remains unchanged.':'Personal entries are stored only on this device. The Capt prefix is added automatically.';
- $('instructorForm').hidden=false;$('instructorNameInput').focus();
-}
-function hideInstructorForm(){$('instructorForm').hidden=true;instructorEditId=null;instructorEditSource=null;}
-function openInstructorDirectory(){renderInstructorList();hideInstructorForm();$('instructorOverlay').classList.add('open');$('instructorOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';if(!instructorHistoryActive){history.pushState({loadTrimInstructor:true},'','#instructors');instructorHistoryActive=true;}}
-function closeInstructorDirectory(fromPop=false){
- if(!$('instructorOverlay').classList.contains('open'))return;$('instructorOverlay').classList.remove('open');$('instructorOverlay').setAttribute('aria-hidden','true');document.body.style.overflow='';hideInstructorForm();closePinChange();
- if(instructorHistoryActive){instructorHistoryActive=false;if(!fromPop&&location.hash==='#instructors')history.back();}calcInput='0';calcPrevious='';calcStarted=false;calcRender();
-}
-$('instructorClose').addEventListener('click',()=>closeInstructorDirectory());$('addInstructorBtn').addEventListener('click',()=>showInstructorForm());$('cancelInstructorBtn').addEventListener('click',hideInstructorForm);
-$('saveInstructorBtn').addEventListener('click',()=>{
- const name=instructorNameWithPrefix($('instructorNameInput').value),licence=$('instructorLicenceInput').value.trim(),weightText=$('instructorWeightInput').value.trim(),weight=weightText===''?'':Number(weightText);
- if(!name){alert('Enter an instructor name.');return;}if(weightText!==''&&(!Number.isFinite(weight)||weight<=0||weight>300)){alert('Enter a valid weight in kg (maximum 300 kg).');return;}
- if(instructorEditSource==='default'){const edits=getDefaultInstructorEdits();edits[instructorEditId]={name,licence,weight};saveDefaultInstructorEdits(edits);}
- else{if(!licence||weightText===''){alert('Enter a licence number and a valid weight in kg.');return;}const items=getPersonalInstructors();if(instructorEditId){const index=items.findIndex(x=>x.id===instructorEditId);if(index>=0)items[index]={...items[index],name,licence,weight};}else items.push({id:globalThis.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2),name,licence,weight});savePersonalInstructors(items);}
- hideInstructorForm();renderInstructorList();
-});
-$('changeInstructorPinBtn').addEventListener('click',()=>{$('instructorPinError').textContent='';$('instructorCurrentPin').value='';$('instructorNewPin').value='';$('instructorConfirmPin').value='';$('instructorPinOverlay').classList.add('open');$('instructorPinOverlay').setAttribute('aria-hidden','false');});
-function closePinChange(){$('instructorPinOverlay').classList.remove('open');$('instructorPinOverlay').setAttribute('aria-hidden','true');}
-$('cancelPinChangeBtn').addEventListener('click',closePinChange);
-$('savePinChangeBtn').addEventListener('click',async()=>{const current=$('instructorCurrentPin').value,next=$('instructorNewPin').value,confirmPin=$('instructorConfirmPin').value;if(!/^\d{4}$/.test(current)||!/^\d{4}$/.test(next)){$('instructorPinError').textContent='All PINs must contain exactly four digits.';return;}if(!await verifyInstructorPin(current)){$('instructorPinError').textContent='Current PIN is incorrect.';return;}if(next!==confirmPin){$('instructorPinError').textContent='New PINs do not match.';return;}localStorage.setItem(INSTRUCTOR_PIN_KEY,await hashInstructorPin(next));closePinChange();alert('Secret PIN updated on this device.');});
-window.addEventListener('popstate',()=>{if($('instructorOverlay').classList.contains('open'))closeInstructorDirectory(true);});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&$('instructorOverlay').classList.contains('open'))closeInstructorDirectory();});
 calculate();
-switchTab('weight');
 
 // Local weather display. Open-Meteo provides modelled current conditions; pressure is a sea-level estimate, not an official METAR QNH.
 const WEATHER_CACHE_KEY = "loadTrimWeatherCacheV1";
@@ -901,8 +817,18 @@ function renderWeather(data,forceStale=false){
  if(stale)$('weatherUpdatedText').textContent=weatherAgeLabel(data.fetchedAt);
  const [label,icon]=weatherCondition(data);$('weatherCondition').textContent=label;$('weatherSymbol').innerHTML=weatherIcon(icon);$('weatherSunrise').textContent=weatherTime(data.sunrise);$('weatherSunset').textContent=weatherTime(data.sunset);
  $('weatherTemp').textContent=Number.isFinite(data.temp)?`${Math.round(data.temp)}°C`:'—°C';
- $('weatherQnh').textContent=Number.isFinite(data.pressure)?`${(data.pressure*0.029529983).toFixed(2)} inHg`:'— inHg';
+ $('weatherQnh').textContent=Number.isFinite(data.pressure)?`${Math.round(data.pressure)} hPa`:'— hPa';
  $('weatherWind').textContent=Number.isFinite(data.windDir)&&Number.isFinite(data.windSpeed)?`${String(Math.round(data.windDir)%360).padStart(3,'0')}/${String(Math.round(data.windSpeed)).padStart(2,'0')} KTS`:'—/— KTS';
+ const put=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+ const val=(n,d=0)=>Number.isFinite(n)?`${Number(n).toFixed(d)}`:'—';
+ put('weatherDetailTime',`Model time ${new Date(data.observedAt||data.fetchedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`);
+ put('detailWindDir',Number.isFinite(data.windDir)?`${String(Math.round(data.windDir)%360).padStart(3,'0')}°`:'—');
+ put('detailWindSpeed',Number.isFinite(data.windSpeed)?`${val(data.windSpeed,0)} KTS`:'— KTS');put('detailWindGust',Number.isFinite(data.windGust)?`${val(data.windGust,0)} KTS`:'— KTS');
+ put('detailVisibility',Number.isFinite(data.visibility)?`${Math.round(data.visibility)} m`:'— m');
+ put('detailTemperature',Number.isFinite(data.temp)?`${val(data.temp,1)}°C`:'—°C');put('detailDewpoint',Number.isFinite(data.dewpoint)?`${val(data.dewpoint,1)}°C`:'—°C');put('detailHumidity',Number.isFinite(data.humidity)?`${Math.round(data.humidity)}%`:'—%');
+ put('detailPressure',Number.isFinite(data.pressure)?`${val(data.pressure,0)} hPa`:'— hPa');put('detailSurfacePressure',Number.isFinite(data.surfacePressure)?`${val(data.surfacePressure,0)} hPa`:'— hPa');
+ put('detailCloudLow',Number.isFinite(data.cloudLow)?`${Math.round(data.cloudLow)}%`:'—%');put('detailCloudMid',Number.isFinite(data.cloudMid)?`${Math.round(data.cloudMid)}%`:'—%');put('detailCloudHigh',Number.isFinite(data.cloudHigh)?`${Math.round(data.cloudHigh)}%`:'—%');put('detailCloudTotal',Number.isFinite(data.cloudCover)?`${Math.round(data.cloudCover)}%`:'—%');
+ put('detailPrecip',Number.isFinite(data.precipitation)?`${val(data.precipitation,1)} mm`:'— mm');put('detailRain',Number.isFinite(data.rain)?`${val(data.rain,1)} mm`:'— mm');
  $('weatherMessage').textContent=`Weather model update: ${new Date(data.observedAt||data.fetchedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;
 }
 function getSavedWeather(){try{return JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY)||'null')}catch(e){return null}}
@@ -926,19 +852,63 @@ async function reverseWeatherCity(lat,lon){
   return place.locality||place.city||place.localityInfo?.administrative?.[0]?.name||place.principalSubdivision||null;
  }catch(e){return null;}
 }
+// Nearby airport lookup: OurAirports airport coordinates + current raw METAR feed.
+let airportDatasetPromise=null;
+const AIRPORTS_CSV_URL='https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/airports.csv';
+function parseAirportCSV(text){
+ const rows=[];let row=[],field='',quoted=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'&&text[i+1]==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}else if(ch==='"')quoted=true;else if(ch===','){row.push(field);field='';}else if(ch==='\n'){row.push(field);rows.push(row);row=[];field='';}else if(ch!=='\r')field+=ch;}
+ if(field||row.length){row.push(field);rows.push(row);}if(!rows.length)return [];
+ const headers=rows.shift();const ix=Object.fromEntries(headers.map((h,i)=>[h,i]));
+ return rows.map(r=>({name:r[ix.name]||r[ix.municipality]||'Airport',icao:(r[ix.gps_code]||r[ix.ident]||'').toUpperCase(),lat:Number(r[ix.latitude_deg]),lon:Number(r[ix.longitude_deg]),type:r[ix.type],scheduled:r[ix.scheduled_service]})).filter(a=>/^[A-Z0-9]{4}$/.test(a.icao)&&Number.isFinite(a.lat)&&Number.isFinite(a.lon)&&['large_airport','medium_airport','small_airport'].includes(a.type));
+}
+async function getAirportDataset(){
+ if(airportDatasetPromise)return airportDatasetPromise;
+ airportDatasetPromise=(async()=>{const response=await fetch(AIRPORTS_CSV_URL,{cache:'force-cache'});if(!response.ok)throw Error('Airport database unavailable');return parseAirportCSV(await response.text());})();
+ try{return await airportDatasetPromise;}catch(e){airportDatasetPromise=null;throw e;}
+}
+function distanceNm(lat1,lon1,lat2,lon2){const rad=x=>x*Math.PI/180,R=3440.065,dLat=rad(lat2-lat1),dLon=rad(lon2-lon1),a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(a));}
+async function getAirportMetar(icao){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+ try{const response=await fetch(`https://datamask.org/api/v1/metar/${encodeURIComponent(icao)}`,{cache:'no-store',signal:controller.signal});if(!response.ok)return null;const data=await response.json();const raw=data.raw||data.metar||data.rawMetar||'';return raw?{raw,observedAt:data.observedAt||data.reportTime||null,source:data.attribution||'NOAA NWS · Datamask Aviation'}:null;}catch(e){return null;}finally{clearTimeout(timer);}
+}
+function renderNearbyMetars(items,status=''){
+ const host=$('nearbyMetarList');if(!host)return;
+ if(!items.length){host.innerHTML=`<article class="metar-card"><div class="metar-airport-name">Airport METAR 1</div><div class="metar-status">${status||'No current METAR found.'}</div></article><article class="metar-card"><div class="metar-airport-name">Airport METAR 2</div><div class="metar-status">${status||'No current METAR found.'}</div></article>`;return;}
+ const cards=items.map((a,i)=>`<article class="metar-card"><div class="metar-airport-name">${escapeHTML(a.name)}</div><div class="metar-airport-meta"><span>${escapeHTML(a.icao)}</span><span>${a.distance.toFixed(1)} NM</span></div><code class="metar-raw">${escapeHTML(a.metar.raw)}</code><div class="metar-observed">${a.metar.observedAt?'Observed '+escapeHTML(a.metar.observedAt)+' UTC':'Observation time not supplied'} · ${escapeHTML(a.metar.source||'NOAA NWS')}</div></article>`);
+ while(cards.length<2)cards.push(`<article class="metar-card"><div class="metar-airport-name">Next reporting airport</div><div class="metar-status">No second current METAR was returned.</div></article>`);
+ host.innerHTML=cards.join('');
+}
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let metarLookupBusy=false;
+async function refreshNearbyMetars(lat,lon){
+ if(metarLookupBusy)return;metarLookupBusy=true;renderNearbyMetars([],'Finding the nearest airports and checking current METAR reports…');
+ try{
+  const airports=await getAirportDataset();const nearest=airports.map(a=>({...a,distance:distanceNm(lat,lon,a.lat,a.lon)})).sort((a,b)=>a.distance-b.distance);
+  const found=[];
+  // Check candidates in distance order, eight at a time. No distance cut-off is applied.
+  for(let i=0;i<nearest.length&&found.length<2;i+=8){
+   const batch=nearest.slice(i,i+8);const results=await Promise.all(batch.map(async a=>({airport:a,metar:await getAirportMetar(a.icao)})));
+   results.filter(x=>x.metar).forEach(x=>found.push({...x.airport,metar:x.metar}));
+   found.sort((a,b)=>a.distance-b.distance);
+  }
+  renderNearbyMetars(found.slice(0,2),found.length?'':'No current METAR reports were found in the airport database.');
+ }catch(e){renderNearbyMetars([],'Unable to load nearby airport METARs. Check your internet connection and try refreshing.');}
+ finally{metarLookupBusy=false;}
+}
 async function refreshWeather(){
  if(weatherBusy)return;weatherBusy=true;const btn=$('weatherRefresh');btn.disabled=true;$('weatherMessage').textContent='Getting local weather…';
  try{
   if(!('geolocation' in navigator))throw Error('Location is not supported by this browser.');
   const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:12000,maximumAge:10*60*1000}));
   const lat=pos.coords.latitude,lon=pos.coords.longitude;
-  const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation,rain,showers,snowfall,is_day&daily=sunrise,sunset&wind_speed_unit=kn&timezone=auto`;
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,relative_humidity_2m,dew_point_2m,weather_code,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation,rain,showers,snowfall,is_day&hourly=visibility&daily=sunrise,sunset&wind_speed_unit=kn&timezone=auto`;
   const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('Weather service unavailable.');
   const json=await response.json(),c=json.current||{};
-  const data={temp:Number(c.temperature_2m),code:Number(c.weather_code),pressure:Number(c.pressure_msl),windSpeed:Number(c.wind_speed_10m),windDir:Number(c.wind_direction_10m),cloudCover:Number(c.cloud_cover),precipitation:Number(c.precipitation),rain:Number(c.rain),showers:Number(c.showers),snowfall:Number(c.snowfall),isDay:Number(c.is_day),sunrise:json.daily?.sunrise?.[0]||null,sunset:json.daily?.sunset?.[0]||null,observedAt:c.time?new Date(c.time).getTime():Date.now(),fetchedAt:Date.now()};
+  const hourIndex=Array.isArray(json.hourly?.time)?Math.max(0,json.hourly.time.findIndex(t=>t===c.time)):0;const vis=Array.isArray(json.hourly?.visibility)?Number(json.hourly.visibility[hourIndex]):NaN;const data={temp:Number(c.temperature_2m),dewpoint:Number(c.dew_point_2m),humidity:Number(c.relative_humidity_2m),code:Number(c.weather_code),pressure:Number(c.pressure_msl),surfacePressure:Number(c.surface_pressure),windSpeed:Number(c.wind_speed_10m),windDir:Number(c.wind_direction_10m),windGust:Number(c.wind_gusts_10m),visibility:vis,cloudCover:Number(c.cloud_cover),cloudLow:Number(c.cloud_cover_low),cloudMid:Number(c.cloud_cover_mid),cloudHigh:Number(c.cloud_cover_high),precipitation:Number(c.precipitation),rain:Number(c.rain),showers:Number(c.showers),snowfall:Number(c.snowfall),isDay:Number(c.is_day),sunrise:json.daily?.sunrise?.[0]||null,sunset:json.daily?.sunset?.[0]||null,observedAt:c.time?new Date(c.time).getTime():Date.now(),fetchedAt:Date.now(),latitude:lat,longitude:lon};
   if(!Number.isFinite(data.temp)||!Number.isFinite(data.pressure))throw Error('Weather data is incomplete.');
   data.city=await reverseWeatherCity(lat,lon)||'Local area';
-  localStorage.setItem(WEATHER_CACHE_KEY,JSON.stringify(data));renderWeather(data);
+  localStorage.setItem(WEATHER_CACHE_KEY,JSON.stringify(data));renderWeather(data);refreshNearbyMetars(lat,lon);
  }catch(err){
   $('weatherEnable').hidden=false;
   weatherSetStale(true);const msg=err&&err.code===1?'Location permission denied. Allow location access to get weather.':(err&&err.code===3?'Location request timed out. Tap refresh to retry.':'Unable to update weather. Check internet and location permission.');
@@ -1000,31 +970,14 @@ async function checkForAppUpdate() {
     const pending = localStorage.getItem("loadTrimPendingVersion");
     currentAppVersion = latest;
     $('appVersion').textContent = `v${latest}`;
-    // Maintenance releases update quietly without opening the What's New popup.
-    if (data.silentUpdate === true) {
-      if (installed && installed !== latest) {
-        if (pending === latest) {
-          localStorage.setItem("loadTrimInstalledVersion", latest);
-          localStorage.setItem("loadTrimChangelogSeenVersion", latest);
-          localStorage.removeItem("loadTrimPendingVersion");
-        } else {
-          $("updateBanner").style.display = "block";
-        }
-      } else if (!installed) {
-        localStorage.setItem("loadTrimInstalledVersion", latest);
-        localStorage.setItem("loadTrimChangelogSeenVersion", latest);
-      } else {
-        localStorage.setItem("loadTrimChangelogSeenVersion", latest);
-        localStorage.removeItem("loadTrimPendingVersion");
-      }
-      return;
-    }
-    // Show once after a successful normal version update.
+    // Show once after a successful update. This also supports the older updater,
+    // which stored the new version before reloading and therefore has no pending flag.
     if (installed && (pending === latest || installed === latest) && seen !== latest) {
       showWhatsNew(data);
     } else if (installed && installed !== latest) {
       $("updateBanner").style.display = "block";
     } else if (!installed) {
+      // First installation: record version without showing an update announcement.
       localStorage.setItem("loadTrimInstalledVersion", latest);
     }
   } catch (e) {}

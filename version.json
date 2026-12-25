@@ -1,7 +1,28 @@
 {
-  "version": "1.1.12",
-  "silentUpdate": true,
-  "changes": [],
-  "previousVersion": "1.1.11",
-  "previousChanges": []
+  "version": "1.1.13",
+  "changes": [
+    {
+      "title": "Added GPS-based local weather information.",
+      "description": ""
+    },
+    {
+      "title": "Added METAR reports from the two nearest airports reporting METAR.",
+      "description": ""
+    }
+  ],
+  "previousVersion": "1.1.12",
+  "previousChanges": [
+    {
+      "title": "A Complete New Layout",
+      "description": "Three-tab navigation — Switch easily between Weather, Weight & Moment, and Fuel Consumption using the new navigation bar."
+    },
+    {
+      "title": "Refined interface",
+      "description": "Enjoy the refreshed layout, animated tab transitions, and a cleaner header with quick access to Feedback."
+    },
+    {
+      "title": "Fuel Consumption tab",
+      "description": "Access the fuel consumption calculator in its own dedicated tab."
+    }
+  ]
 }
