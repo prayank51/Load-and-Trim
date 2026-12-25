@@ -202,6 +202,9 @@ main{position:relative;overflow:hidden;overflow-anchor:none}
 .metar-airport-meta span{padding:3px 7px;border:1px solid #355b80;border-radius:999px;background:#1b3854}
 .metar-raw{display:block;margin-top:11px;padding:10px;border-radius:10px;background:#071522;border:1px solid #29445d;color:#e4f2ff;font:600 12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap;min-height:58px}
 .metar-observed{font-size:10px;color:#91a8bf;margin-top:8px}
+.metar-taf-label{font-size:11px;font-weight:800;color:#b9d7f2;margin-top:12px}
+.metar-taf-raw{display:block;margin-top:6px;padding:10px;border-radius:10px;background:#0a1b2b;border:1px solid #29445d;color:#d6e9fa;font:500 11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+
 .metar-status{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.4}
 .metar-loading{color:#a9d9ff}
 @media(max-width:520px){.weather-details-card{padding:13px}.weather-details-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.weather-detail{padding:10px 9px}.metar-list{grid-template-columns:1fr}.metar-card{padding:13px}}
@@ -269,8 +272,8 @@ main{position:relative;overflow:hidden;overflow-anchor:none}
         <div class="weather-detail"><div class="k">Temperature</div><div class="v" id="detailTemperature">—°C</div></div>
         <div class="weather-detail"><div class="k">Dew Point</div><div class="v" id="detailDewpoint">—°C</div></div>
         <div class="weather-detail"><div class="k">Relative Humidity</div><div class="v" id="detailHumidity">—%</div></div>
-        <div class="weather-detail"><div class="k">MSL Pressure</div><div class="v" id="detailPressure">— hPa</div></div>
-        <div class="weather-detail"><div class="k">Surface Pressure</div><div class="v" id="detailSurfacePressure">— hPa</div></div>
+        <div class="weather-detail"><div class="k">MSL Pressure</div><div class="v" id="detailPressure">— hPa / — inHg</div></div>
+        <div class="weather-detail"><div class="k">Surface Pressure</div><div class="v" id="detailSurfacePressure">— hPa / — inHg</div></div>
         <div class="weather-detail"><div class="k">Low Cloud</div><div class="v" id="detailCloudLow">—%</div></div>
         <div class="weather-detail"><div class="k">Mid Cloud</div><div class="v" id="detailCloudMid">—%</div></div>
         <div class="weather-detail"><div class="k">High Cloud</div><div class="v" id="detailCloudHigh">—%</div></div>
@@ -824,9 +827,11 @@ function renderWeather(data,forceStale=false){
  put('weatherDetailTime',`Model time ${new Date(data.observedAt||data.fetchedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`);
  put('detailWindDir',Number.isFinite(data.windDir)?`${String(Math.round(data.windDir)%360).padStart(3,'0')}°`:'—');
  put('detailWindSpeed',Number.isFinite(data.windSpeed)?`${val(data.windSpeed,0)} KTS`:'— KTS');put('detailWindGust',Number.isFinite(data.windGust)?`${val(data.windGust,0)} KTS`:'— KTS');
- put('detailVisibility',Number.isFinite(data.visibility)?`${Math.round(data.visibility)} m`:'— m');
+ const localVisibility=Number.isFinite(data.visibility)?Math.max(0,Math.min(9999,Math.round(data.visibility))):NaN;
+ put('detailVisibility',Number.isFinite(localVisibility)?`${localVisibility} m`:'— m');
+ const pressureDisplay=n=>Number.isFinite(n)?`${Math.round(n)} hPa / ${(n/33.8638866667).toFixed(2)} inHg`:'— hPa / — inHg';
  put('detailTemperature',Number.isFinite(data.temp)?`${val(data.temp,1)}°C`:'—°C');put('detailDewpoint',Number.isFinite(data.dewpoint)?`${val(data.dewpoint,1)}°C`:'—°C');put('detailHumidity',Number.isFinite(data.humidity)?`${Math.round(data.humidity)}%`:'—%');
- put('detailPressure',Number.isFinite(data.pressure)?`${val(data.pressure,0)} hPa`:'— hPa');put('detailSurfacePressure',Number.isFinite(data.surfacePressure)?`${val(data.surfacePressure,0)} hPa`:'— hPa');
+ put('detailPressure',pressureDisplay(data.pressure));put('detailSurfacePressure',pressureDisplay(data.surfacePressure));
  put('detailCloudLow',Number.isFinite(data.cloudLow)?`${Math.round(data.cloudLow)}%`:'—%');put('detailCloudMid',Number.isFinite(data.cloudMid)?`${Math.round(data.cloudMid)}%`:'—%');put('detailCloudHigh',Number.isFinite(data.cloudHigh)?`${Math.round(data.cloudHigh)}%`:'—%');put('detailCloudTotal',Number.isFinite(data.cloudCover)?`${Math.round(data.cloudCover)}%`:'—%');
  put('detailPrecip',Number.isFinite(data.precipitation)?`${val(data.precipitation,1)} mm`:'— mm');put('detailRain',Number.isFinite(data.rain)?`${val(data.rain,1)} mm`:'— mm');
  $('weatherMessage').textContent=`Weather model update: ${new Date(data.observedAt||data.fetchedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;
@@ -868,32 +873,75 @@ async function getAirportDataset(){
  try{return await airportDatasetPromise;}catch(e){airportDatasetPromise=null;throw e;}
 }
 function distanceNm(lat1,lon1,lat2,lon2){const rad=x=>x*Math.PI/180,R=3440.065,dLat=rad(lat2-lat1),dLon=rad(lon2-lon1),a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(a));}
-async function getAirportMetar(icao){
+function parseAviationUtc(value){
+ if(!value)return NaN;
+ const normalized=String(value).trim().replace(/\//g,'-').replace(' ','T');
+ const iso=/Z$|[+-]\d\d:\d\d$/.test(normalized)?normalized:normalized+'Z';
+ const time=Date.parse(iso);
+ return Number.isFinite(time)?time:NaN;
+}
+const MAX_METAR_AGE_MS=2*60*60*1000;
+const MAX_TAF_AGE_MS=12*60*60*1000;
+async function aviationFetch(url){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
- try{const response=await fetch(`https://datamask.org/api/v1/metar/${encodeURIComponent(icao)}`,{cache:'no-store',signal:controller.signal});if(!response.ok)return null;const data=await response.json();const raw=data.raw||data.metar||data.rawMetar||'';return raw?{raw,observedAt:data.observedAt||data.reportTime||null,source:data.attribution||'NOAA NWS · Datamask Aviation'}:null;}catch(e){return null;}finally{clearTimeout(timer);}
+ try{const response=await fetch(url,{cache:'no-store',signal:controller.signal});if(!response.ok)return null;return await response.json();}
+ catch(e){return null;}finally{clearTimeout(timer);}
+}
+async function getAirportMetar(icao){
+ const data=await aviationFetch(`https://datamask.org/api/v1/metar/${encodeURIComponent(icao)}`);
+ if(!data)return null;
+ const raw=data.raw||data.metar||data.rawMetar||'';
+ const observedAt=data.observedAt||data.reportTime||null;
+ const observedMs=parseAviationUtc(observedAt),age=Date.now()-observedMs;
+ if(!raw||!Number.isFinite(observedMs)||age < -10*60*1000||age>MAX_METAR_AGE_MS)return null;
+ return {raw,observedAt,observedMs,age,source:data.attribution||'NOAA NWS · Datamask Aviation'};
+}
+async function getAirportTaf(icao){
+ const data=await aviationFetch(`https://datamask.org/api/v1/taf/${encodeURIComponent(icao)}`);
+ if(!data)return null;
+ const raw=data.raw||data.taf||'';
+ const issuedAt=data.issuedAt||data.issueTime||null;
+ const issuedMs=parseAviationUtc(issuedAt),age=Date.now()-issuedMs;
+ if(!raw||!Number.isFinite(issuedMs)||age < -10*60*1000||age>MAX_TAF_AGE_MS)return null;
+ return {raw,issuedAt,age,source:data.attribution||'NOAA NWS · Datamask Aviation'};
 }
 function renderNearbyMetars(items,status=''){
  const host=$('nearbyMetarList');if(!host)return;
- if(!items.length){host.innerHTML=`<article class="metar-card"><div class="metar-airport-name">Airport METAR 1</div><div class="metar-status">${status||'No current METAR found.'}</div></article><article class="metar-card"><div class="metar-airport-name">Airport METAR 2</div><div class="metar-status">${status||'No current METAR found.'}</div></article>`;return;}
- const cards=items.map((a,i)=>`<article class="metar-card"><div class="metar-airport-name">${escapeHTML(a.name)}</div><div class="metar-airport-meta"><span>${escapeHTML(a.icao)}</span><span>${a.distance.toFixed(1)} NM</span></div><code class="metar-raw">${escapeHTML(a.metar.raw)}</code><div class="metar-observed">${a.metar.observedAt?'Observed '+escapeHTML(a.metar.observedAt)+' UTC':'Observation time not supplied'} · ${escapeHTML(a.metar.source||'NOAA NWS')}</div></article>`);
- while(cards.length<2)cards.push(`<article class="metar-card"><div class="metar-airport-name">Next reporting airport</div><div class="metar-status">No second current METAR was returned.</div></article>`);
- host.innerHTML=cards.join('');
+ if(!items.length){
+  host.innerHTML=`<article class="metar-card"><div class="metar-airport-name">Nearby airport METAR</div><div class="metar-status">${escapeHTML(status||'No recent METAR found.')}</div></article>`;
+  return;
+ }
+ host.innerHTML=items.map(a=>{
+  const tafMarkup=a.taf
+   ? `<div class="metar-taf-label">TAF · Issued ${escapeHTML(a.taf.issuedAt)} UTC</div><code class="metar-taf-raw">${escapeHTML(a.taf.raw)}</code>`
+   : `<div class="metar-taf-label">TAF</div><div class="metar-status">No recent TAF available for this airport.</div>`;
+  return `<article class="metar-card"><div class="metar-airport-name">${escapeHTML(a.name)}</div><div class="metar-airport-meta"><span>${escapeHTML(a.icao)}</span><span>${a.distance.toFixed(1)} NM</span></div><div class="metar-taf-label">METAR</div><code class="metar-raw">${escapeHTML(a.metar.raw)}</code><div class="metar-observed">Observed ${escapeHTML(a.metar.observedAt)} UTC · ${escapeHTML(a.metar.source||'NOAA NWS')}</div>${tafMarkup}</article>`;
+ }).join('');
 }
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let metarLookupBusy=false;
 async function refreshNearbyMetars(lat,lon){
- if(metarLookupBusy)return;metarLookupBusy=true;renderNearbyMetars([],'Finding the nearest airports and checking current METAR reports…');
+ if(metarLookupBusy)return;metarLookupBusy=true;renderNearbyMetars([],'Finding the nearest airports and checking for METARs issued within the last 2 hours…');
  try{
-  const airports=await getAirportDataset();const nearest=airports.map(a=>({...a,distance:distanceNm(lat,lon,a.lat,a.lon)})).sort((a,b)=>a.distance-b.distance);
+  const airports=await getAirportDataset();
+  const nearest=airports.map(a=>({...a,distance:distanceNm(lat,lon,a.lat,a.lon)})).sort((a,b)=>a.distance-b.distance);
   const found=[];
-  // Check candidates in distance order, eight at a time. No distance cut-off is applied.
-  for(let i=0;i<nearest.length&&found.length<2;i+=8){
-   const batch=nearest.slice(i,i+8);const results=await Promise.all(batch.map(async a=>({airport:a,metar:await getAirportMetar(a.icao)})));
+  // Keep the search local and bounded; do not fan out across the global airport database.
+  const candidates=nearest.filter(a=>a.distance<=200).slice(0,120);
+  for(let i=0;i<candidates.length&&found.length<2;i+=8){
+   const batch=candidates.slice(i,i+8);
+   const results=await Promise.all(batch.map(async a=>({airport:a,metar:await getAirportMetar(a.icao)})));
    results.filter(x=>x.metar).forEach(x=>found.push({...x.airport,metar:x.metar}));
    found.sort((a,b)=>a.distance-b.distance);
   }
-  renderNearbyMetars(found.slice(0,2),found.length?'':'No current METAR reports were found in the airport database.');
- }catch(e){renderNearbyMetars([],'Unable to load nearby airport METARs. Check your internet connection and try refreshing.');}
+  const selected=found.slice(0,2);
+  if(selected.length){
+   await Promise.all(selected.map(async a=>{a.taf=await getAirportTaf(a.icao);}));
+   renderNearbyMetars(selected);
+  }else{
+   renderNearbyMetars([],'No METAR issued within the last 2 hours was found within 200 NM. Older reports are hidden rather than shown as current.');
+  }
+ }catch(e){renderNearbyMetars([],'Unable to load nearby aviation weather. Check your internet connection and try refreshing.');}
  finally{metarLookupBusy=false;}
 }
 async function refreshWeather(){
